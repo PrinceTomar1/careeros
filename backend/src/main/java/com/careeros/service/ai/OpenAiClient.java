@@ -38,25 +38,40 @@ public class OpenAiClient {
      * Calls chat completions with response_format=json_object and returns the raw JSON text.
      */
     public String chatJson(String systemPrompt, String userPrompt, double temperature) {
+        List<Map<String, String>> messages = List.of(
+                Map.of("role", "system", "content", systemPrompt),
+                Map.of("role", "user", "content", userPrompt)
+        );
+        return chat(messages, temperature, true);
+    }
+
+    /**
+     * Free-form multi-turn chat (no JSON mode) for the conversational assistant.
+     * `messages` should already include the system prompt as the first entry.
+     */
+    public String chatWithHistory(List<Map<String, String>> messages, double temperature) {
+        return chat(messages, temperature, false);
+    }
+
+    private String chat(List<Map<String, String>> messages, double temperature, boolean jsonMode) {
         if (aiProperties.apiKey() == null || aiProperties.apiKey().isBlank()) {
             throw new AiServiceException("AI provider is not configured (missing API key). Set OPENAI_API_KEY.");
         }
-        Map<String, Object> body = Map.of(
+        Map<String, Object> body = new java.util.HashMap<>(Map.of(
                 "model", aiProperties.chatModel(),
                 "temperature", temperature,
-                "response_format", Map.of("type", "json_object"),
-                "messages", List.of(
-                        Map.of("role", "system", "content", systemPrompt),
-                        Map.of("role", "user", "content", userPrompt)
-                )
-        );
+                "messages", messages
+        ));
+        if (jsonMode) {
+            body.put("response_format", Map.of("type", "json_object"));
+        }
 
         try {
-            JsonNode response = restClient.post()
+            JsonNode response = withRetry(() -> restClient.post()
                     .uri("/chat/completions")
                     .body(body)
                     .retrieve()
-                    .body(JsonNode.class);
+                    .body(JsonNode.class));
 
             if (response == null || !response.has("choices") || response.get("choices").isEmpty()) {
                 throw new AiServiceException("The AI provider returned an empty response");
@@ -74,6 +89,40 @@ public class OpenAiClient {
         }
     }
 
+    /**
+     * Retries transient failures (rate limiting, 5xx) with a short backoff.
+     * Never retries quota exhaustion (429 + insufficient_quota) or auth errors —
+     * those won't resolve themselves on a retry.
+     */
+    private <T> T withRetry(java.util.function.Supplier<T> call) {
+        int maxAttempts = 3;
+        RuntimeException lastError = null;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                return call.get();
+            } catch (HttpStatusCodeException e) {
+                lastError = e;
+                boolean isQuotaExhausted = e.getStatusCode().value() == 429
+                        && e.getResponseBodyAsString().contains("insufficient_quota");
+                boolean isRetryable = !isQuotaExhausted
+                        && (e.getStatusCode().value() == 429 || e.getStatusCode().is5xxServerError());
+                if (!isRetryable || attempt == maxAttempts) {
+                    throw e;
+                }
+                long backoffMs = 2000L * attempt;
+                log.warn("AI provider call failed with {} (attempt {}/{}), retrying in {}ms",
+                        e.getStatusCode(), attempt, maxAttempts, backoffMs);
+                try {
+                    Thread.sleep(backoffMs);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
+        throw lastError;
+    }
+
     public float[] embed(String text) {
         return embedBatch(List.of(text)).get(0);
     }
@@ -89,11 +138,11 @@ public class OpenAiClient {
         );
 
         try {
-            JsonNode response = restClient.post()
+            JsonNode response = withRetry(() -> restClient.post()
                     .uri("/embeddings")
                     .body(body)
                     .retrieve()
-                    .body(JsonNode.class);
+                    .body(JsonNode.class));
 
             if (response == null || !response.has("data")) {
                 throw new AiServiceException("The AI provider returned no embedding data");

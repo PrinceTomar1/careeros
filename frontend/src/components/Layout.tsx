@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { ChatWidget } from "./ChatWidget";
 import clsx from "clsx";
 
 const NAV_ITEMS = [
@@ -57,6 +58,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="flex-1 overflow-y-auto">
         <div className="max-w-6xl mx-auto px-8 py-8">{children}</div>
       </main>
+      <ChatWidget />
     </div>
   );
 }

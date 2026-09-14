@@ -187,6 +187,23 @@ export interface DashboardResponse {
   }[];
 }
 
+export interface JobSearchResultDto {
+  title: string | null;
+  company: string | null;
+  location: string | null;
+  description: string | null;
+  applyUrl: string | null;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  category: string | null;
+  createdAt: string | null;
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
 export interface ApiErrorBody {
   timestamp: string;
   status: number;

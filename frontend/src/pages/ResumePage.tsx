@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { resumeApi } from "../api/endpoints";
+import { jobApi, resumeApi } from "../api/endpoints";
 import { extractErrorMessage } from "../api/client";
-import type { ResumeResponse } from "../api/types";
+import type { JobSearchResultDto, ResumeResponse } from "../api/types";
 import { Badge, Button, Card, EmptyState, ErrorBanner, Skeleton } from "../components/ui";
+import { JobSearchResults } from "../components/JobSearchResults";
 
 export function ResumePage() {
   const [resume, setResume] = useState<ResumeResponse | null>(null);
@@ -15,6 +16,12 @@ export function ResumePage() {
   const [summaryDraft, setSummaryDraft] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [jobQuery, setJobQuery] = useState("");
+  const [jobResults, setJobResults] = useState<JobSearchResultDto[]>([]);
+  const [jobsLoading, setJobsLoading] = useState(false);
+  const [jobsError, setJobsError] = useState<string | null>(null);
+  const [hasSearchedJobs, setHasSearchedJobs] = useState(false);
+
   useEffect(() => {
     loadLatest();
   }, []);
@@ -23,11 +30,29 @@ export function ResumePage() {
     setLoading(true);
     try {
       const resumes = await resumeApi.list();
-      setResume(resumes[0] ?? null);
+      const latest = resumes[0] ?? null;
+      setResume(latest);
+      if (latest) runJobSearch();
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function runJobSearch(overrideQuery?: string) {
+    setJobsLoading(true);
+    setJobsError(null);
+    setHasSearchedJobs(true);
+    try {
+      const query = overrideQuery ?? (await jobApi.suggestedQuery());
+      setJobQuery(query);
+      const results = await jobApi.search(query);
+      setJobResults(results);
+    } catch (err) {
+      setJobsError(extractErrorMessage(err));
+    } finally {
+      setJobsLoading(false);
     }
   }
 
@@ -37,6 +62,7 @@ export function ResumePage() {
     try {
       const result = await resumeApi.upload(file);
       setResume(result);
+      runJobSearch();
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
@@ -51,6 +77,7 @@ export function ResumePage() {
       const result = await resumeApi.paste(pasteText);
       setResume(result);
       setPasteText("");
+      runJobSearch();
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
@@ -153,6 +180,25 @@ export function ResumePage() {
       {resume && (
         <div className="space-y-6">
           <Card>
+            <div className="flex items-center justify-between gap-4 mb-3">
+              <h2 className="text-sm font-semibold text-slate-800">Live jobs matching your resume</h2>
+            </div>
+            <div className="flex gap-2 mb-4">
+              <input
+                value={jobQuery}
+                onChange={(e) => setJobQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && runJobSearch(jobQuery)}
+                placeholder="e.g. backend engineer, react developer…"
+                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+              <Button onClick={() => runJobSearch(jobQuery)} disabled={jobsLoading || jobQuery.trim().length === 0}>
+                Search
+              </Button>
+            </div>
+            {hasSearchedJobs && <JobSearchResults results={jobResults} loading={jobsLoading} error={jobsError} />}
+          </Card>
+
+          <Card>
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <h2 className="text-sm font-semibold text-slate-800 mb-2">Summary</h2>
@@ -210,7 +256,9 @@ export function ResumePage() {
           <Card>
             <h2 className="text-sm font-semibold text-slate-800 mb-3">Experience</h2>
             {resume.experience.length === 0 ? (
-              <p className="text-sm text-slate-400">No experience extracted.</p>
+              <p className="text-sm text-slate-400">
+                No formal work experience listed — common for students. See Projects below instead.
+              </p>
             ) : (
               <div className="space-y-4">
                 {resume.experience.map((exp, i) => (

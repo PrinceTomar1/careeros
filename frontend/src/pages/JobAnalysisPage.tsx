@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { jobApi, matchApi, resumeApi } from "../api/endpoints";
 import { extractErrorMessage } from "../api/client";
-import type { JobResponse, MatchAnalysisResponse } from "../api/types";
+import type { JobResponse, JobSearchResultDto, MatchAnalysisResponse } from "../api/types";
 import { Badge, Button, Card, EmptyState, ErrorBanner, ScoreRing, Skeleton } from "../components/ui";
+import { JobSearchResults } from "../components/JobSearchResults";
 
 export function JobAnalysisPage() {
   const [jobs, setJobs] = useState<JobResponse[]>([]);
@@ -18,6 +19,26 @@ export function JobAnalysisPage() {
   const [company, setCompany] = useState("");
   const [description, setDescription] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
+
+  const [jobQuery, setJobQuery] = useState("");
+  const [liveResults, setLiveResults] = useState<JobSearchResultDto[]>([]);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [hasSearchedLive, setHasSearchedLive] = useState(false);
+
+  async function runLiveSearch(query: string) {
+    if (!query.trim()) return;
+    setLiveLoading(true);
+    setLiveError(null);
+    setHasSearchedLive(true);
+    try {
+      setLiveResults(await jobApi.search(query));
+    } catch (err) {
+      setLiveError(extractErrorMessage(err));
+    } finally {
+      setLiveLoading(false);
+    }
+  }
 
   useEffect(() => {
     Promise.all([jobApi.list(), resumeApi.list()])
@@ -85,6 +106,23 @@ export function JobAnalysisPage() {
       {!hasResume && (
         <ErrorBanner message="You haven't added a resume yet — add one on the Resume page so match scoring works." />
       )}
+
+      <Card>
+        <h2 className="text-sm font-semibold text-slate-800 mb-3">Find real jobs to apply to</h2>
+        <div className="flex gap-2 mb-4">
+          <input
+            value={jobQuery}
+            onChange={(e) => setJobQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && runLiveSearch(jobQuery)}
+            placeholder="e.g. backend engineer, data analyst…"
+            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+          <Button onClick={() => runLiveSearch(jobQuery)} disabled={liveLoading || jobQuery.trim().length === 0}>
+            Search
+          </Button>
+        </div>
+        {hasSearchedLive && <JobSearchResults results={liveResults} loading={liveLoading} error={liveError} />}
+      </Card>
 
       <Card>
         <h2 className="text-sm font-semibold text-slate-800 mb-3">Analyze a new job</h2>

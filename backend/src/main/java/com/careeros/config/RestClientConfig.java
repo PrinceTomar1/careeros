@@ -7,7 +7,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-@EnableConfigurationProperties(AiProperties.class)
+@EnableConfigurationProperties({AiProperties.class, JobSearchProperties.class})
 public class RestClientConfig {
 
     @Bean
@@ -22,6 +22,18 @@ public class RestClientConfig {
                 .requestFactory(requestFactory)
                 .defaultHeader("Authorization", "Bearer " + aiProperties.apiKey())
                 .defaultHeader("Content-Type", "application/json")
+                .build();
+    }
+
+    @Bean
+    public RestClient jobSearchRestClient(JobSearchProperties jobSearchProperties) {
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(15000);
+        requestFactory.setReadTimeout(15000);
+
+        return RestClient.builder()
+                .baseUrl(jobSearchProperties.baseUrl())
+                .requestFactory(requestFactory)
                 .build();
     }
 }

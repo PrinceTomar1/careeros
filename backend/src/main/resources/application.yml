@@ -58,6 +58,12 @@ careeros:
   cache:
     job-analysis-ttl-minutes: 60
     retrieval-ttl-minutes: 30
+  job-search:
+    provider: adzuna
+    app-id: ${ADZUNA_APP_ID:}
+    app-key: ${ADZUNA_APP_KEY:}
+    country: ${ADZUNA_COUNTRY:in}
+    base-url: ${ADZUNA_BASE_URL:https://api.adzuna.com/v1/api}
 
 logging:
   level:
