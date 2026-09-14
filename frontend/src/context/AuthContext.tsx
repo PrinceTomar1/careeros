@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { getAuthToken, setAuthToken } from "../api/client";
+import { clearSession, getAuthToken, setAuthToken, USER_KEY } from "../api/client";
 import { authApi } from "../api/endpoints";
 
 interface AuthUser {
@@ -17,7 +17,6 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-const USER_KEY = "careeros_user";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -50,8 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
-    setAuthToken(null);
-    localStorage.removeItem(USER_KEY);
+    clearSession();
     setUser(null);
   }
 
