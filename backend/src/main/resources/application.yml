@@ -2,6 +2,12 @@ spring:
   application:
     name: careeros-backend
 
+  main:
+    lazy-initialization: true
+
+  jmx:
+    enabled: false
+
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/careeros}
     username: ${DATABASE_USERNAME:careeros}
