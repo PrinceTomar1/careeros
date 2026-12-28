@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  backend:
+    name: Backend (unit + integration tests)
+    runs-on: ubuntu-latest
+    # The integration test runs the real Spring context, Flyway migrations and pgvector queries
+    # against these containers; only the external AI provider is faked.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: careeros_it
+          POSTGRES_USER: careeros
+          POSTGRES_PASSWORD: careeros
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U careeros -d careeros_it"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: mvn verify
+        working-directory: backend
+        env:
+          CAREEROS_IT_DATABASE_URL: jdbc:postgresql://localhost:5432/careeros_it
+          CAREEROS_IT_REDIS_PORT: "6379"
+        run: mvn -B verify
+
+  frontend:
+    name: Frontend (lint, typecheck, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: npm ci
+        working-directory: frontend
+        run: npm ci
+      - name: lint
+        working-directory: frontend
+        run: npm run lint
+      - name: typecheck + production build
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: https://example.invalid/api
+        run: npm run build
+
+  docker:
+    name: Backend Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: docker build
+        run: docker build -t careeros-backend:ci backend

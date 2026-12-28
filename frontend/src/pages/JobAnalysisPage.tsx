@@ -45,16 +45,18 @@ export function JobAnalysisPage() {
       .then(([jobList, resumes]) => {
         setJobs(jobList);
         setHasResume(resumes.length > 0);
-        if (jobList.length > 0) setSelectedJobId(jobList[0].id);
+        if (jobList.length > 0) selectJob(jobList[0].id);
       })
       .catch((err) => setError(extractErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
+  // Switching jobs discards the previous job's match result.
+  function selectJob(jobId: string) {
+    setSelectedJobId(jobId);
     setMatch(null);
     setMatchError(null);
-  }, [selectedJobId]);
+  }
 
   async function handleAnalyze(e: React.FormEvent) {
     e.preventDefault();
@@ -63,7 +65,7 @@ export function JobAnalysisPage() {
     try {
       const job = await jobApi.analyze(title, company, description);
       setJobs((prev) => [job, ...prev]);
-      setSelectedJobId(job.id);
+      selectJob(job.id);
       setTitle("");
       setCompany("");
       setDescription("");
@@ -167,7 +169,7 @@ export function JobAnalysisPage() {
               {jobs.map((job) => (
                 <li key={job.id}>
                   <button
-                    onClick={() => setSelectedJobId(job.id)}
+                    onClick={() => selectJob(job.id)}
                     className={`w-full text-left px-5 py-3 hover:bg-slate-50 transition-colors ${selectedJobId === job.id ? "bg-brand-50" : ""}`}
                   >
                     <div className="text-sm font-medium text-slate-800">{job.title || "Untitled role"}</div>

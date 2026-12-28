@@ -82,7 +82,9 @@ public class JobAnalysisService {
                 .maxExperienceYears(extraction.maxExperienceYears())
                 .educationRequirement(extraction.educationRequirement())
                 .build();
-        job = jobRepository.save(job);
+        // saveAndFlush, not save: see ResumeParsingService.persistProfile — the raw-JDBC embedding
+        // UPDATE in VectorStore needs the row to exist in the database already.
+        job = jobRepository.saveAndFlush(job);
 
         if (extraction.responsibilities() != null) {
             for (String r : extraction.responsibilities()) {

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { clearSession, getAuthToken, setAuthToken, USER_KEY } from "../api/client";
 import { authApi } from "../api/endpoints";
 
@@ -18,18 +18,22 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+/** A corrupted or hand-edited localStorage entry must not crash the whole app on load. */
+function restoreUser(): AuthUser | null {
+  const storedUser = localStorage.getItem(USER_KEY);
+  if (!getAuthToken() || !storedUser) return null;
+  try {
+    return JSON.parse(storedUser) as AuthUser;
+  } catch {
+    clearSession();
+    return null;
+  }
+}
 
-  useEffect(() => {
-    const token = getAuthToken();
-    const storedUser = localStorage.getItem(USER_KEY);
-    if (token && storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-    setLoading(false);
-  }, []);
+export function AuthProvider({ children }: { children: ReactNode }) {
+  // Restored synchronously from localStorage on first render, so there is no loading flash.
+  const [user, setUser] = useState<AuthUser | null>(restoreUser);
+  const loading = false;
 
   function persist(response: { token: string; userId: string; email: string; fullName: string }) {
     setAuthToken(response.token);
