@@ -1,5 +1,9 @@
 # CareerOS — AI Career Intelligence Platform
 
+[![CI](https://github.com/PrinceTomar1/careeros/actions/workflows/ci.yml/badge.svg)](https://github.com/PrinceTomar1/careeros/actions/workflows/ci.yml)
+
+**Live demo:** https://careeros-frontend-josf.onrender.com (free tier, so the first load after idle can take a few minutes)
+
 CareerOS is a full-stack application that matches a candidate's resume against a job description
 using real embeddings and skill-overlap analysis, and runs an adaptive AI mock interview backed by
 a retrieval-augmented (RAG) question bank stored in pgvector.
@@ -23,6 +27,10 @@ a retrieval-augmented (RAG) question bank stored in pgvector.
 - **Interview feedback**: each answer is scored (correctness, technical depth, clarity, completeness)
   against the retrieved question's grading notes. The end-of-session report aggregates those scores
   into a topic breakdown, strengths/weaknesses, and a preparation plan.
+- **Career chatbot**: a chat widget on every page, personalized with the candidate's parsed resume
+  profile and skills, keeping the last 12 messages of conversation context.
+- **Live job search**: searches real listings via the Adzuna API, with a query suggested from the
+  candidate's most recent job title or top skills.
 
 ## Tech stack
 
@@ -33,6 +41,8 @@ a retrieval-augmented (RAG) question bank stored in pgvector.
 | Database | PostgreSQL 16 with the `pgvector` extension |
 | Cache | Redis (job-analysis result cache, embedding cache) |
 | AI | OpenAI (chat completions for extraction/evaluation, `text-embedding-3-small` for embeddings) |
+| Job listings | Adzuna API |
+| CI | GitHub Actions (backend tests + package, frontend lint + type-check + build) |
 
 ## Architecture
 
@@ -46,7 +56,8 @@ backend (Spring Boot, :8080)
                    ├─ OpenAiClient (chat + embeddings, OpenAI-compatible)
                    ├─ VectorStore (raw JDBC over pgvector `vector` columns)
                    ├─ EmbeddingService (Redis-cached embedding calls)
-                   └─ RagRetrievalService (semantic search over knowledge_chunks)
+                   ├─ RagRetrievalService (semantic search over knowledge_chunks)
+                   └─ AdzunaClient (live job listings)
 Postgres: users, resumes, candidate_profiles, skills, jobs, job_skills,
           match_analyses, knowledge_documents, knowledge_chunks (pgvector),
           interview_sessions/questions/answers/feedback/reports
@@ -59,8 +70,10 @@ Full entity list and relationships are in
 ## Environment variables
 
 Copy `backend/.env.example` to `backend/.env` and fill in `OPENAI_API_KEY`. See that file for the
-full list (database, Redis, JWT secret, AI provider/model, CORS). Copy `frontend/.env.example` to
-`frontend/.env` if your backend isn't on `http://localhost:8080`.
+full list (database, Redis, JWT secret, AI provider/model, CORS). Live job search is optional: set
+`ADZUNA_APP_ID` / `ADZUNA_APP_KEY` (free developer key from https://developer.adzuna.com) to enable it;
+without them, the job-search endpoints return a clear 503 and the rest of the app works normally.
+Copy `frontend/.env.example` to `frontend/.env` if your backend isn't on `http://localhost:8080`.
 
 **Note on ports**: this project's `docker-compose.yml` maps Postgres to host port **5433** and Redis
 to **6380** (not the defaults) to avoid clashing with any Postgres/Redis you already run locally via
@@ -116,7 +129,21 @@ Frontend runs on `http://localhost:5173`.
    prep plan.
 7. Return to **Dashboard** to see aggregated stats across all analyses and interviews.
 
-Backend tests: `cd backend && JAVA_HOME=... mvn test`.
+## Tests and CI
+
+```bash
+cd backend && JAVA_HOME=... mvn test      # 29 unit tests, no database or API key needed
+cd frontend && npm run lint && npm run build
+```
+
+Backend tests cover the match-scoring engine (weighted score, skill overlap, experience gap,
+similarity clamping, AI-failure fallback, ownership checks), interview difficulty adaptation and
+answer-submission guards, auth (email normalization, bcrypt hashing, duplicate/invalid login),
+JWT validation (expiry, forged and tampered tokens), and skill normalization. External dependencies
+(repositories, vector store, LLM client) are mocked with Mockito.
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs all of the above on every
+push and pull request.
 
 ## Deployment
 
