@@ -155,27 +155,22 @@ together with a Docker build of the backend image.
 
 ## Deployment
 
-Live at:
-- Frontend: https://careeros-frontend-josf.onrender.com (Render static site)
-- Backend: https://careeros-backend-vgui.onrender.com (Render web service, Docker/JDK21)
-- Database: Neon (Postgres 18 + pgvector, free tier)
-- Cache: Render Key Value, private-network only (free tier)
-- AI: Gemini via its OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai`) —
-  genuinely free, no billing account required. Swapping `OpenAiClient` to point at it needed zero code
-  changes, only env vars (`OPENAI_BASE_URL`, `OPENAI_API_KEY`, `AI_CHAT_MODEL=gemini-3.6-flash`,
-  `AI_EMBEDDING_MODEL=gemini-embedding-001`) — proof the AI provider abstraction is genuinely swappable.
+- **Frontend:** https://careeros-frontend-josf.onrender.com, a free Render static site.
+- **API:** an always-on **Oracle Cloud "Always Free" Ampere VM**. Docker Compose runs Spring Boot,
+  Postgres 18 + pgvector and Redis behind a shared Caddy reverse proxy with automatic HTTPS. It
+  has no cold starts or instance-hour budget. Pushing to `master` redeploys within five minutes,
+  and Postgres is backed up daily. [`deploy/README.md`](deploy/README.md) has the full setup,
+  including moving data over from a managed Postgres.
+- **AI:** Gemini through its OpenAI-compatible endpoint
+  (`https://generativelanguage.googleapis.com/v1beta/openai`). Switching providers is
+  configuration only, with no code changes: `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `AI_CHAT_MODEL`,
+  `AI_EMBEDDING_MODEL=gemini-embedding-001`.
 
-All four services are spread across two providers because each one's free tier only allows a single
-free Postgres/Redis instance per account and Render's was already in use by another project.
-
-**Render-specific gotcha**: Render's static sites don't serve `index.html` for client-side (React
-Router) routes by default — a direct request to e.g. `/login` 404s. Netlify's `_redirects` file
-convention does *not* work here; the fix is a rewrite route via Render's API:
-`POST /v1/services/{serviceId}/routes` with `{"type":"rewrite","source":"/*","destination":"/index.html"}`.
-
-**Cold starts**: both Render's free web service and Neon's free Postgres sleep after inactivity. The
-first request after a while can take up to ~3 minutes (stacked cold starts); every request after that
-is fast. Hit the site a minute or two before demoing it live.
+**Render static-site gotcha:** Render doesn't serve `index.html` for client-side (React Router)
+routes by default, so a direct request to e.g. `/login` returns 404. Netlify's `_redirects` file
+convention does *not* work here. The fix is a rewrite route via Render's API:
+`POST /v1/services/{serviceId}/routes` with
+`{"type":"rewrite","source":"/*","destination":"/index.html"}`.
 
 ## Known limitations
 
