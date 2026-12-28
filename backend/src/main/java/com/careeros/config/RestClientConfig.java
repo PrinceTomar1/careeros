@@ -12,17 +12,27 @@ public class RestClientConfig {
 
     @Bean
     public RestClient openAiRestClient(AiProperties aiProperties) {
+        return aiRestClient(aiProperties.baseUrl(), aiProperties.apiKey(), aiProperties.requestTimeoutSeconds());
+    }
+
+    /**
+     * A client for an OpenAI-compatible API. The bearer token is omitted when no key is set
+     * (e.g. a local Ollama server, which needs none).
+     */
+    public static RestClient aiRestClient(String baseUrl, String apiKey, int timeoutSeconds) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        int timeoutMs = aiProperties.requestTimeoutSeconds() * 1000;
+        int timeoutMs = timeoutSeconds * 1000;
         requestFactory.setConnectTimeout(timeoutMs);
         requestFactory.setReadTimeout(timeoutMs);
 
-        return RestClient.builder()
-                .baseUrl(aiProperties.baseUrl())
+        RestClient.Builder builder = RestClient.builder()
+                .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
-                .defaultHeader("Authorization", "Bearer " + aiProperties.apiKey())
-                .defaultHeader("Content-Type", "application/json")
-                .build();
+                .defaultHeader("Content-Type", "application/json");
+        if (apiKey != null && !apiKey.isBlank()) {
+            builder.defaultHeader("Authorization", "Bearer " + apiKey);
+        }
+        return builder.build();
     }
 
     @Bean
