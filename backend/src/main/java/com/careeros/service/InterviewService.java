@@ -217,7 +217,7 @@ public class InterviewService {
                 sessionCompleted, nextQuestionResponse);
     }
 
-    private String adaptDifficulty(String current, BigDecimal correctness) {
+    static String adaptDifficulty(String current, BigDecimal correctness) {
         int idx = DEFAULT_DIFFICULTY_ORDER.indexOf(current);
         if (idx < 0) idx = 1;
         if (correctness.compareTo(BigDecimal.valueOf(75)) >= 0) {
