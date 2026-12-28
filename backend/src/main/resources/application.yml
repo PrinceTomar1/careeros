@@ -61,6 +61,13 @@ careeros:
     embedding-model: ${AI_EMBEDDING_MODEL:text-embedding-3-small}
     embedding-dimensions: ${AI_EMBEDDING_DIMENSIONS:1536}
     request-timeout-seconds: ${AI_TIMEOUT_SECONDS:60}
+    # Optional chat fallback (any OpenAI-compatible endpoint, e.g. Ollama at http://ollama:11434/v1),
+    # used when the primary provider rate-limits or fails. Disabled while base-url/chat-model are empty.
+    fallback:
+      base-url: ${AI_FALLBACK_BASE_URL:}
+      api-key: ${AI_FALLBACK_API_KEY:}
+      chat-model: ${AI_FALLBACK_CHAT_MODEL:}
+      request-timeout-seconds: ${AI_FALLBACK_TIMEOUT_SECONDS:120}
   cache:
     job-analysis-ttl-minutes: 60
     retrieval-ttl-minutes: 30

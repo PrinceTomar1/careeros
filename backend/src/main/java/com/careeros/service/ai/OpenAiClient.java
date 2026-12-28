@@ -1,6 +1,7 @@
 package com.careeros.service.ai;
 
 import com.careeros.config.AiProperties;
+import com.careeros.config.RestClientConfig;
 import com.careeros.exception.ApiExceptions.AiServiceException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
@@ -25,6 +27,8 @@ public class OpenAiClient {
     private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
 
     private final RestClient restClient;
+    /** Null unless careeros.ai.fallback is configured. */
+    private final RestClient fallbackRestClient;
     private final AiProperties aiProperties;
     private final ObjectMapper objectMapper;
 
@@ -32,6 +36,14 @@ public class OpenAiClient {
         this.restClient = openAiRestClient;
         this.aiProperties = aiProperties;
         this.objectMapper = objectMapper;
+        this.fallbackRestClient = aiProperties.fallbackEnabled()
+                ? RestClientConfig.aiRestClient(aiProperties.fallback().baseUrl(), aiProperties.fallback().apiKey(),
+                        aiProperties.fallback().timeoutSecondsOrDefault())
+                : null;
+        if (fallbackRestClient != null) {
+            log.info("AI chat fallback enabled: {} at {}", aiProperties.fallback().chatModel(),
+                    aiProperties.fallback().baseUrl());
+        }
     }
 
     /**
@@ -57,8 +69,31 @@ public class OpenAiClient {
         if (aiProperties.apiKey() == null || aiProperties.apiKey().isBlank()) {
             throw new AiServiceException("AI provider is not configured (missing API key). Set OPENAI_API_KEY.");
         }
+        try {
+            // With a fallback available, fail over immediately instead of retrying with backoff:
+            // free-tier rate limits are usually daily quotas that a few seconds won't fix.
+            return complete(restClient, aiProperties.chatModel(), messages, temperature, jsonMode,
+                    fallbackRestClient == null);
+        } catch (RuntimeException primaryFailure) {
+            if (fallbackRestClient == null || !isWorthFallingBack(primaryFailure)) {
+                throw toAiServiceException(primaryFailure);
+            }
+            log.warn("Primary AI provider failed ({}); answering with fallback model {}",
+                    shortDescription(primaryFailure), aiProperties.fallback().chatModel());
+            try {
+                return complete(fallbackRestClient, aiProperties.fallback().chatModel(), messages, temperature,
+                        jsonMode, false);
+            } catch (RuntimeException fallbackFailure) {
+                log.error("Fallback AI provider failed too", fallbackFailure);
+                throw toAiServiceException(primaryFailure);
+            }
+        }
+    }
+
+    private String complete(RestClient client, String model, List<Map<String, String>> messages,
+                            double temperature, boolean jsonMode, boolean retry) {
         Map<String, Object> body = new java.util.HashMap<>(Map.of(
-                "model", aiProperties.chatModel(),
+                "model", model,
                 "temperature", temperature,
                 "messages", messages
         ));
@@ -66,27 +101,40 @@ public class OpenAiClient {
             body.put("response_format", Map.of("type", "json_object"));
         }
 
-        try {
-            JsonNode response = withRetry(() -> restClient.post()
-                    .uri("/chat/completions")
-                    .body(body)
-                    .retrieve()
-                    .body(JsonNode.class));
+        JsonNode response = withRetry(() -> client.post()
+                .uri("/chat/completions")
+                .body(body)
+                .retrieve()
+                .body(JsonNode.class), retry);
 
-            if (response == null || !response.has("choices") || response.get("choices").isEmpty()) {
-                throw new AiServiceException("The AI provider returned an empty response");
-            }
-            String content = response.get("choices").get(0).get("message").get("content").asText();
-            if (content == null || content.isBlank()) {
-                throw new AiServiceException("The AI provider returned an empty completion");
-            }
-            return content;
-        } catch (AiServiceException e) {
-            throw e;
-        } catch (Exception e) {
-            log.error("OpenAI chat completion failed", e);
-            throw new AiServiceException(describeFailure(e));
+        if (response == null || !response.has("choices") || response.get("choices").isEmpty()) {
+            throw new AiServiceException("The AI provider returned an empty response");
         }
+        String content = response.get("choices").get(0).get("message").get("content").asText();
+        if (content == null || content.isBlank()) {
+            throw new AiServiceException("The AI provider returned an empty completion");
+        }
+        return content;
+    }
+
+    /** Rate limits, provider outages and network failures; never auth or request errors. */
+    private static boolean isWorthFallingBack(RuntimeException e) {
+        if (e instanceof HttpStatusCodeException http) {
+            return http.getStatusCode().value() == 429 || http.getStatusCode().is5xxServerError();
+        }
+        return e instanceof ResourceAccessException || e instanceof AiServiceException;
+    }
+
+    private static String shortDescription(RuntimeException e) {
+        return e instanceof HttpStatusCodeException http ? "HTTP " + http.getStatusCode().value() : e.getClass().getSimpleName();
+    }
+
+    private AiServiceException toAiServiceException(RuntimeException e) {
+        if (e instanceof AiServiceException ai) {
+            return ai;
+        }
+        log.error("OpenAI chat completion failed", e);
+        return new AiServiceException(describeFailure(e));
     }
 
     /**
@@ -95,7 +143,11 @@ public class OpenAiClient {
      * those won't resolve themselves on a retry.
      */
     private <T> T withRetry(java.util.function.Supplier<T> call) {
-        int maxAttempts = 3;
+        return withRetry(call, true);
+    }
+
+    private <T> T withRetry(java.util.function.Supplier<T> call, boolean retry) {
+        int maxAttempts = retry ? 3 : 1;
         RuntimeException lastError = null;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {

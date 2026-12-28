@@ -84,6 +84,7 @@ full list. Copy `frontend/.env.example` to `frontend/.env` if your backend isn't
 | `CORS_ALLOWED_ORIGINS` | yes in production | Comma-separated frontend origins |
 | `OPENAI_API_KEY` | yes | Key for the OpenAI-compatible provider |
 | `OPENAI_BASE_URL` / `AI_CHAT_MODEL` / `AI_EMBEDDING_MODEL` / `AI_EMBEDDING_DIMENSIONS` | no | Provider endpoint and models (default OpenAI `gpt-4o-mini` / `text-embedding-3-small`, 1536 dims) |
+| `AI_FALLBACK_BASE_URL` / `AI_FALLBACK_CHAT_MODEL` / `AI_FALLBACK_API_KEY` | no | A second OpenAI-compatible endpoint (e.g. Ollama at `http://ollama:11434/v1`). Chat requests go there when the primary rate-limits, errors or times out, so a free-tier daily quota running out doesn't break the app. Embeddings never fall back, because vectors from different models aren't comparable |
 | `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | no | Enables live job search — free keys at [developer.adzuna.com](https://developer.adzuna.com/) |
 | `ADZUNA_COUNTRY` | no | Adzuna country code, default `in` |
 | `VITE_API_BASE_URL` (frontend) | yes in production | Backend URL **including** `/api`; baked in at build time |
