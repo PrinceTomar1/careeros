@@ -150,7 +150,9 @@ public class ResumeParsingService {
                 .achievements(extraction.achievements() == null ? List.of() : extraction.achievements())
                 .totalExperienceYears(extraction.totalExperienceYears())
                 .build();
-        profile = candidateProfileRepository.save(profile);
+        // saveAndFlush, not save: the embedding is written afterwards by a raw-JDBC UPDATE in
+        // VectorStore, which can only see the row once Hibernate has actually INSERTed it.
+        profile = candidateProfileRepository.saveAndFlush(profile);
 
         if (extraction.skills() != null) {
             for (ResumeExtraction.ExtractedSkill s : extraction.skills()) {

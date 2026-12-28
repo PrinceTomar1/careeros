@@ -1,5 +1,9 @@
 # CareerOS — AI Career Intelligence Platform
 
+[![CI](https://github.com/PrinceTomar1/careeros/actions/workflows/ci.yml/badge.svg)](https://github.com/PrinceTomar1/careeros/actions/workflows/ci.yml)
+
+**Live demo:** https://careeros-frontend-josf.onrender.com
+
 CareerOS is a full-stack application that matches a candidate's resume against a job description
 using real embeddings and skill-overlap analysis, and runs an adaptive AI mock interview backed by
 a retrieval-augmented (RAG) question bank stored in pgvector.
@@ -23,6 +27,13 @@ a retrieval-augmented (RAG) question bank stored in pgvector.
 - **Interview feedback**: each answer is scored (correctness, technical depth, clarity, completeness)
   against the retrieved question's grading notes. The end-of-session report aggregates those scores
   into a topic breakdown, strengths/weaknesses, and a preparation plan.
+- **Career chatbot**: a floating assistant on every page (`POST /api/chat`). Each request carries the
+  last 12 messages of conversation history, and the system prompt is personalised with the
+  candidate's parsed resume summary, skills and years of experience — so advice is specific to them.
+- **Live job search**: real, current listings from the [Adzuna](https://developer.adzuna.com/) jobs
+  API (`GET /api/jobs/search`), with a suggested query derived from the candidate's most recent job
+  title or top skills (`GET /api/jobs/search/suggested-query`). Without Adzuna keys the endpoint
+  returns a clear `503` and the rest of the app works normally.
 
 ## Tech stack
 
@@ -32,7 +43,9 @@ a retrieval-augmented (RAG) question bank stored in pgvector.
 | Backend | Spring Boot 3.4 (Java 21), Spring Security (JWT), Spring Data JPA |
 | Database | PostgreSQL 16 with the `pgvector` extension |
 | Cache | Redis (job-analysis result cache, embedding cache) |
-| AI | OpenAI (chat completions for extraction/evaluation, `text-embedding-3-small` for embeddings) |
+| AI | Any OpenAI-compatible API — OpenAI, or Gemini via its OpenAI-compatible endpoint in production |
+| Job listings | Adzuna jobs API |
+| CI | GitHub Actions — unit + Postgres/pgvector integration tests, frontend lint/build, Docker build |
 
 ## Architecture
 
@@ -46,7 +59,8 @@ backend (Spring Boot, :8080)
                    ├─ OpenAiClient (chat + embeddings, OpenAI-compatible)
                    ├─ VectorStore (raw JDBC over pgvector `vector` columns)
                    ├─ EmbeddingService (Redis-cached embedding calls)
-                   └─ RagRetrievalService (semantic search over knowledge_chunks)
+                   ├─ RagRetrievalService (semantic search over knowledge_chunks)
+                   └─ AdzunaClient (live job listings)
 Postgres: users, resumes, candidate_profiles, skills, jobs, job_skills,
           match_analyses, knowledge_documents, knowledge_chunks (pgvector),
           interview_sessions/questions/answers/feedback/reports
@@ -59,8 +73,20 @@ Full entity list and relationships are in
 ## Environment variables
 
 Copy `backend/.env.example` to `backend/.env` and fill in `OPENAI_API_KEY`. See that file for the
-full list (database, Redis, JWT secret, AI provider/model, CORS). Copy `frontend/.env.example` to
-`frontend/.env` if your backend isn't on `http://localhost:8080`.
+full list. Copy `frontend/.env.example` to `frontend/.env` if your backend isn't on
+`http://localhost:8080`.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` / `DATABASE_USERNAME` / `DATABASE_PASSWORD` | yes | Postgres with the `vector` extension available (JDBC URL) |
+| `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | no | Cache only — the app keeps working if Redis is down |
+| `JWT_SECRET` | **yes in production** | HS512 signing key, 32+ bytes. The default is a public dev value |
+| `CORS_ALLOWED_ORIGINS` | yes in production | Comma-separated frontend origins |
+| `OPENAI_API_KEY` | yes | Key for the OpenAI-compatible provider |
+| `OPENAI_BASE_URL` / `AI_CHAT_MODEL` / `AI_EMBEDDING_MODEL` / `AI_EMBEDDING_DIMENSIONS` | no | Provider endpoint and models (default OpenAI `gpt-4o-mini` / `text-embedding-3-small`, 1536 dims) |
+| `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | no | Enables live job search — free keys at [developer.adzuna.com](https://developer.adzuna.com/) |
+| `ADZUNA_COUNTRY` | no | Adzuna country code, default `in` |
+| `VITE_API_BASE_URL` (frontend) | yes in production | Backend URL **including** `/api`; baked in at build time |
 
 **Note on ports**: this project's `docker-compose.yml` maps Postgres to host port **5433** and Redis
 to **6380** (not the defaults) to avoid clashing with any Postgres/Redis you already run locally via
@@ -116,7 +142,16 @@ Frontend runs on `http://localhost:5173`.
    prep plan.
 7. Return to **Dashboard** to see aggregated stats across all analyses and interviews.
 
-Backend tests: `cd backend && JAVA_HOME=... mvn test`.
+## Automated tests
+
+| Suite | What it covers | Command |
+|---|---|---|
+| Unit (`MatchingServiceTest`, `InterviewServiceTest`, `AuthServiceTest`, `SkillTaxonomyServiceTest`) | Weighted match formula, clamping and fallbacks; adaptive difficulty/topic, score clamping, AI-failure fallback and report maths; registration/login rules and JWT validation | `cd backend && mvn test` |
+| Integration (`CareerOsApiIntegrationTest`) | The real Spring context, security filter chain, Flyway schema and pgvector similarity against a real Postgres — full journey from register → resume → job → match → interview → report → chat, plus cross-user isolation. Only the AI provider is faked | `CAREEROS_IT_DATABASE_URL=jdbc:postgresql://localhost:5433/careeros mvn test` (with `docker compose up -d`) |
+| Frontend | `oxlint` + `tsc` + production build | `cd frontend && npm run lint && npm run build` |
+
+All of these run on every push and pull request in [GitHub Actions](.github/workflows/ci.yml),
+together with a Docker build of the backend image.
 
 ## Deployment
 
@@ -149,3 +184,7 @@ is fast. Hit the site a minute or two before demoing it live.
   Add more entries to `backend/src/main/resources/seed/interview_questions.json` and restart to grow it.
 - Resume/job "text extraction" accepts PDF and pasted text; DOCX is not implemented.
 - There's no email verification or password reset flow — auth is JWT + bcrypt only.
+
+## License
+
+[MIT](LICENSE)

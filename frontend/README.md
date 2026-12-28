@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# CareerOS frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript single-page app for CareerOS, built with Vite, Tailwind CSS v4, React Router
+and Recharts. It talks to the Spring Boot backend in [`../backend`](../backend) over REST with a JWT
+bearer token.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env      # only needed if the backend isn't on http://localhost:8080
+npm run dev               # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`VITE_API_BASE_URL` must include the `/api` suffix (e.g. `https://your-backend.example.com/api`).
+Vite inlines it at **build** time, so changing it on a deployed static site needs a rebuild.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm run lint` | `oxlint` |
+| `npm run build` | Type-check (`tsc -b`) and production build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+## Structure
+
+```
+src/
+  api/          axios client (attaches the JWT, signs out on 401) and typed endpoint wrappers
+  context/      AuthContext — current user, login/register/logout, restored from localStorage
+  components/   Layout, ProtectedRoute, ChatWidget (career chatbot), JobSearchResults, UI primitives
+  pages/        Dashboard, Resume, Job analysis + match, Interview list / session / report, Login, Register
+```
+
+Each page is lazy-loaded into its own chunk (see `App.tsx`), so the login screen doesn't download the
+charting library.
+
+## Deploying
+
+Any static host works. The app uses client-side routing, so the host must rewrite unknown paths to
+`/index.html` (on Render: a `/*` → `/index.html` rewrite rule).

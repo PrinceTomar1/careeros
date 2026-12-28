@@ -30,22 +30,34 @@ public class VectorStore {
         return sb.toString();
     }
 
+    /**
+     * An embedding UPDATE that matches no row means the entity hasn't been flushed to the database
+     * yet. Silently ignoring that once left matches on a 50/100 "no embedding" fallback score, so
+     * fail loudly instead.
+     */
+    private static void requireOneRow(int updated, String what, UUID id) {
+        if (updated != 1) {
+            throw new IllegalStateException("Embedding update for " + what + " " + id + " matched " + updated
+                    + " rows — was the entity saved and flushed before storing its embedding?");
+        }
+    }
+
     public void updateCandidateProfileEmbedding(UUID candidateProfileId, float[] embedding) {
-        jdbcTemplate.update(
+        requireOneRow(jdbcTemplate.update(
                 "UPDATE candidate_profiles SET embedding = ?::vector WHERE id = ?",
-                toVectorLiteral(embedding), candidateProfileId);
+                toVectorLiteral(embedding), candidateProfileId), "candidate profile", candidateProfileId);
     }
 
     public void updateJobEmbedding(UUID jobId, float[] embedding) {
-        jdbcTemplate.update(
+        requireOneRow(jdbcTemplate.update(
                 "UPDATE jobs SET embedding = ?::vector WHERE id = ?",
-                toVectorLiteral(embedding), jobId);
+                toVectorLiteral(embedding), jobId), "job", jobId);
     }
 
     public void insertKnowledgeChunkEmbedding(UUID chunkId, float[] embedding) {
-        jdbcTemplate.update(
+        requireOneRow(jdbcTemplate.update(
                 "UPDATE knowledge_chunks SET embedding = ?::vector WHERE id = ?",
-                toVectorLiteral(embedding), chunkId);
+                toVectorLiteral(embedding), chunkId), "knowledge chunk", chunkId);
     }
 
     /**
