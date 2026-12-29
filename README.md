@@ -2,7 +2,10 @@
 
 [![CI](https://github.com/PrinceTomar1/careeros/actions/workflows/ci.yml/badge.svg)](https://github.com/PrinceTomar1/careeros/actions/workflows/ci.yml)
 
-**Live demo:** https://careeros-frontend-josf.onrender.com
+**Live demo:** https://princetomar1.github.io/careeros
+
+It's hosted on free tiers, so after a quiet period the first visit takes about a minute while the
+server wakes up. The page shows a "starting the server" notice, and everything is fast after that.
 
 CareerOS is a full-stack application that matches a candidate's resume against a job description
 using real embeddings and skill-overlap analysis, and runs an adaptive AI mock interview backed by
@@ -158,12 +161,12 @@ together with a Docker build of the backend image.
 
 Live at:
 - Frontend: https://careeros-frontend-josf.onrender.com (Render static site)
-- Backend: https://careeros-backend-vgui.onrender.com (Render web service, Docker/JDK21)
+- Backend: https://careeros-api-pvox.onrender.com (Render web service, Docker/JDK21)
 - Database: Neon (Postgres 18 + pgvector, free tier)
 - Cache: Render Key Value, private-network only (free tier)
 - AI: Gemini via its OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai`) —
   genuinely free, no billing account required. Swapping `OpenAiClient` to point at it needed zero code
-  changes, only env vars (`OPENAI_BASE_URL`, `OPENAI_API_KEY`, `AI_CHAT_MODEL=gemini-3.6-flash`,
+  changes, only env vars (`OPENAI_BASE_URL`, `OPENAI_API_KEY`, `AI_CHAT_MODEL=gemini-flash-lite-latest`,
   `AI_EMBEDDING_MODEL=gemini-embedding-001`) — proof the AI provider abstraction is genuinely swappable.
 
 All four services are spread across two providers because each one's free tier only allows a single
@@ -174,9 +177,14 @@ Router) routes by default — a direct request to e.g. `/login` 404s. Netlify's 
 convention does *not* work here; the fix is a rewrite route via Render's API:
 `POST /v1/services/{serviceId}/routes` with `{"type":"rewrite","source":"/*","destination":"/index.html"}`.
 
-**Cold starts**: both Render's free web service and Neon's free Postgres sleep after inactivity. The
-first request after a while can take up to ~3 minutes (stacked cold starts); every request after that
-is fast. Hit the site a minute or two before demoing it live.
+**Cold starts**: Render's free web service sleeps after 15 idle minutes, and Neon's free Postgres
+after 5. Two things keep the wake-up short:
+- The backend image ships a class data sharing archive from a build-time training run (see
+  `backend/Dockerfile`), so the JVM maps most classes instead of loading them on the free tier's
+  0.1 CPU.
+- The frontend pings `/actuator/health` the moment the page loads, so the backend starts waking
+  while the visitor is still on the sign-in page. A "starting the server" banner explains any
+  wait.
 
 ## Known limitations
 
