@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { Layout } from "./components/Layout";
+import { ServerWakeBanner } from "./components/ServerWakeBanner";
 
 // Each page is its own chunk, so the login screen doesn't download recharts and every other
 // page up front. Pages use named exports, hence the small adapter.
@@ -43,22 +44,25 @@ function App() {
   if (loading) return null;
 
   return (
-    <Suspense fallback={<PageFallback />}>
-      <Routes>
-        <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
-        <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
+    <>
+      <ServerWakeBanner />
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
+          <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
 
-        <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
-        <Route path="/resume" element={<Protected><ResumePage /></Protected>} />
-        <Route path="/jobs" element={<Protected><JobAnalysisPage /></Protected>} />
-        <Route path="/interviews" element={<Protected><InterviewListPage /></Protected>} />
-        <Route path="/interviews/:sessionId" element={<Protected><InterviewSessionPage /></Protected>} />
-        <Route path="/interviews/:sessionId/report" element={<Protected><InterviewReportPage /></Protected>} />
+          <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
+          <Route path="/resume" element={<Protected><ResumePage /></Protected>} />
+          <Route path="/jobs" element={<Protected><JobAnalysisPage /></Protected>} />
+          <Route path="/interviews" element={<Protected><InterviewListPage /></Protected>} />
+          <Route path="/interviews/:sessionId" element={<Protected><InterviewSessionPage /></Protected>} />
+          <Route path="/interviews/:sessionId/report" element={<Protected><InterviewReportPage /></Protected>} />
 
-        <Route path="/" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
-        <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
-      </Routes>
-    </Suspense>
+          <Route path="/" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
+          <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
+        </Routes>
+      </Suspense>
+    </>
   );
 }
 
