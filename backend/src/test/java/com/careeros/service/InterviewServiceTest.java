@@ -35,6 +35,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -57,6 +58,8 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -269,6 +272,25 @@ class InterviewServiceTest {
 
         assertThat(feedback.nextQuestion().difficulty()).isEqualTo("EASY");
         assertThat(feedback.nextQuestion().topic()).isEqualTo("JAVA");
+    }
+
+    @Test
+    void neverAsksTheSameKnowledgeBaseQuestionTwiceInOneSession() {
+        UUID sessionId = start(5).id();
+        evaluations.add(eval(10, 10, 10, 10)); // weak answer: same topic again, so a repeat was likely
+        evaluations.add(eval(10, 10, 10, 10));
+
+        answerCurrent(sessionId);
+        answerCurrent(sessionId);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<UUID>> excluded = ArgumentCaptor.forClass(List.class);
+        verify(ragRetrievalService, times(3))
+                .retrieveNextQuestion(anyString(), anyString(), anyString(), isNull(), excluded.capture());
+        List<UUID> askedChunkIds = questions.stream().map(InterviewQuestion::getKnowledgeChunkId).toList();
+        assertThat(excluded.getAllValues().get(0)).isEmpty();
+        assertThat(excluded.getAllValues().get(1)).containsExactly(askedChunkIds.get(0));
+        assertThat(excluded.getAllValues().get(2)).containsExactly(askedChunkIds.get(0), askedChunkIds.get(1));
     }
 
     @Test

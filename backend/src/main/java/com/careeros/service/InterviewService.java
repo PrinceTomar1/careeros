@@ -115,8 +115,14 @@ public class InterviewService {
     private InterviewQuestion askQuestion(InterviewSession session, Job job, String topic, String difficulty, int sequenceNumber) {
         String queryText = "Interview question about " + topic + " at " + difficulty
                 + " difficulty for a " + (job.getTitle() != null ? job.getTitle() : "software engineering") + " role.";
+        // Exclude questions already asked in this session: otherwise a candidate who keeps
+        // struggling on one topic/difficulty would be served the same question again.
+        List<UUID> alreadyAsked = questionRepository.findBySessionIdOrderBySequenceNumberAsc(session.getId()).stream()
+                .map(InterviewQuestion::getKnowledgeChunkId)
+                .filter(Objects::nonNull)
+                .toList();
         VectorStore.RetrievedChunk chunk = ragRetrievalService.retrieveNextQuestion(
-                queryText, topic, difficulty, null, List.of());
+                queryText, topic, difficulty, null, alreadyAsked);
 
         String questionText;
         UUID chunkId = null;
