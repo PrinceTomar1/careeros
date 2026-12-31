@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { SamplePicker } from "../components/SamplePicker";
+import { SAMPLE_JOBS } from "../data/samples";
 import { jobApi, matchApi, resumeApi } from "../api/endpoints";
 import { extractErrorMessage } from "../api/client";
 import type { JobResponse, JobSearchResultDto, MatchAnalysisResponse } from "../api/types";
@@ -129,6 +131,15 @@ export function JobAnalysisPage() {
       <Card>
         <h2 className="text-sm font-semibold text-slate-800 mb-3">Analyze a new job</h2>
         <form onSubmit={handleAnalyze} className="space-y-3">
+          <SamplePicker
+            label="Try a sample job:"
+            samples={SAMPLE_JOBS}
+            onPick={(job) => {
+              setTitle(job.title);
+              setCompany(job.company);
+              setDescription(job.description);
+            }}
+          />
           <div className="grid sm:grid-cols-2 gap-3">
             <input
               placeholder="Job title (optional)"

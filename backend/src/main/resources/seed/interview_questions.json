@@ -1,64 +1,1058 @@
 [
-  {"topic": "DSA", "difficulty": "EASY", "technology": null, "questionType": "DSA", "content": "Given an array of integers, how would you find two numbers that add up to a specific target? Walk through your approach and its time complexity.", "idealAnswerNotes": "Expect a hash-map one-pass approach for O(n) time, O(n) space, vs brute force O(n^2). Look for correct handling of duplicates and mention of trade-offs."},
-  {"topic": "DSA", "difficulty": "EASY", "technology": null, "questionType": "DSA", "content": "Explain the difference between an array and a linked list, and give a scenario where you'd prefer each.", "idealAnswerNotes": "Should mention contiguous memory vs nodes+pointers, O(1) index access vs O(n), insertion/deletion trade-offs."},
-  {"topic": "DSA", "difficulty": "MEDIUM", "technology": null, "questionType": "DSA", "content": "How would you detect a cycle in a linked list? Describe an approach and its complexity.", "idealAnswerNotes": "Floyd's cycle detection (slow/fast pointers), O(n) time O(1) space. Alternative: hash set O(n) space."},
-  {"topic": "DSA", "difficulty": "MEDIUM", "technology": null, "questionType": "DSA", "content": "Explain how a binary search tree works and how you would validate whether a given binary tree is a valid BST.", "idealAnswerNotes": "In-order traversal should be sorted, or recursive min/max bound checking. O(n) time."},
-  {"topic": "DSA", "difficulty": "MEDIUM", "technology": null, "questionType": "DSA", "content": "Given a string, how would you find the length of the longest substring without repeating characters?", "idealAnswerNotes": "Sliding window with a hash map/set tracking last seen index, O(n) time O(min(n, charset)) space."},
-  {"topic": "DSA", "difficulty": "HARD", "technology": null, "questionType": "DSA", "content": "How would you find the k-th largest element in an unsorted array in better than O(n log n) average time?", "idealAnswerNotes": "Quickselect average O(n), worst O(n^2); or a min-heap of size k, O(n log k)."},
-  {"topic": "DSA", "difficulty": "HARD", "technology": null, "questionType": "DSA", "content": "Explain dynamic programming with an example, such as computing the longest common subsequence between two strings.", "idealAnswerNotes": "Overlapping subproblems + optimal substructure, 2D DP table, O(m*n) time and space, with possible space optimization."},
-
-  {"topic": "JAVA", "difficulty": "EASY", "technology": "Java", "questionType": "TECHNICAL", "content": "What is the difference between an interface and an abstract class in Java?", "idealAnswerNotes": "Multiple inheritance of interfaces, default methods since Java 8, abstract classes can hold state and constructors."},
-  {"topic": "JAVA", "difficulty": "EASY", "technology": "Java", "questionType": "TECHNICAL", "content": "Explain the difference between ArrayList and LinkedList in Java, and when you'd choose each.", "idealAnswerNotes": "ArrayList: backed by array, O(1) get, O(n) insert/remove in middle. LinkedList: O(1) insert/remove at ends, O(n) get."},
-  {"topic": "JAVA", "difficulty": "MEDIUM", "technology": "Java", "questionType": "TECHNICAL", "content": "How does Java's garbage collector work at a high level, and what causes a memory leak in a garbage-collected language?", "idealAnswerNotes": "Generational GC (young/old gen), mark-and-sweep concepts. Leaks from lingering references (static collections, listeners, caches without eviction)."},
-  {"topic": "JAVA", "difficulty": "MEDIUM", "technology": "Java", "questionType": "TECHNICAL", "content": "What is the difference between checked and unchecked exceptions in Java, and how should each be used?", "idealAnswerNotes": "Checked extends Exception (must be declared/caught), unchecked extends RuntimeException. Checked for recoverable conditions, unchecked for programming errors."},
-  {"topic": "JAVA", "difficulty": "MEDIUM", "technology": "Java", "questionType": "TECHNICAL", "content": "Explain how HashMap works internally in Java, including how collisions are handled.", "idealAnswerNotes": "Hashing to buckets, treeification of large buckets since Java 8, load factor and resizing, equals/hashCode contract."},
-  {"topic": "JAVA", "difficulty": "HARD", "technology": "Java", "questionType": "TECHNICAL", "content": "How would you safely share mutable state between threads in Java without using synchronized on every method?", "idealAnswerNotes": "java.util.concurrent primitives, ConcurrentHashMap, atomic classes, immutability, volatile for visibility, minimizing lock scope."},
-
-  {"topic": "SPRING_BOOT", "difficulty": "EASY", "technology": "Spring Boot", "questionType": "TECHNICAL", "content": "What is dependency injection, and how does Spring implement it?", "idealAnswerNotes": "IoC container manages bean lifecycle, constructor/setter/field injection, @Autowired, @Component/@Service/@Repository stereotypes."},
-  {"topic": "SPRING_BOOT", "difficulty": "MEDIUM", "technology": "Spring Boot", "questionType": "TECHNICAL", "content": "Explain the difference between @Component, @Service, @Repository, and @Controller in Spring.", "idealAnswerNotes": "All are stereotypes of @Component; @Repository adds exception translation, @Controller/@RestController for web layer, semantic clarity for layering."},
-  {"topic": "SPRING_BOOT", "difficulty": "MEDIUM", "technology": "Spring Boot", "questionType": "TECHNICAL", "content": "How does Spring Boot auto-configuration work, and how would you exclude a specific auto-configuration?", "idealAnswerNotes": "Conditional beans based on classpath/properties, @EnableAutoConfiguration, spring.factories/AutoConfiguration.imports, @SpringBootApplication(exclude=...)."},
-  {"topic": "SPRING_BOOT", "difficulty": "MEDIUM", "technology": "Spring Boot", "questionType": "TECHNICAL", "content": "How would you handle validation errors and exceptions globally in a Spring Boot REST API?", "idealAnswerNotes": "@Valid on request bodies, @ExceptionHandler / @RestControllerAdvice for centralized error responses, meaningful HTTP status codes."},
-  {"topic": "SPRING_BOOT", "difficulty": "HARD", "technology": "Spring Boot", "questionType": "TECHNICAL", "content": "How does Spring manage transactions with @Transactional, and what are common pitfalls (e.g. self-invocation)?", "idealAnswerNotes": "Proxy-based AOP, self-invocation bypasses the proxy so @Transactional has no effect, propagation/isolation levels, rollback rules."},
-
-  {"topic": "REACT", "difficulty": "EASY", "technology": "React", "questionType": "TECHNICAL", "content": "What is the difference between state and props in React?", "idealAnswerNotes": "Props: read-only, passed from parent. State: local, mutable via setState/useState, triggers re-render."},
-  {"topic": "REACT", "difficulty": "MEDIUM", "technology": "React", "questionType": "TECHNICAL", "content": "Explain the React component lifecycle (or effect timing with hooks) and when you'd use useEffect vs useLayoutEffect.", "idealAnswerNotes": "Mount/update/unmount, useEffect runs after paint (async), useLayoutEffect runs before paint synchronously (for measuring DOM)."},
-  {"topic": "REACT", "difficulty": "MEDIUM", "technology": "React", "questionType": "TECHNICAL", "content": "How would you avoid unnecessary re-renders in a large React application?", "idealAnswerNotes": "React.memo, useMemo/useCallback, proper key usage, splitting state, avoiding inline object/function props, virtualization for long lists."},
-  {"topic": "REACT", "difficulty": "HARD", "technology": "React", "questionType": "TECHNICAL", "content": "How does React's reconciliation algorithm work, and why does the key prop matter in lists?", "idealAnswerNotes": "Virtual DOM diffing, element type + key identity determine reuse vs remount, stable keys prevent state loss and unnecessary DOM churn."},
-
-  {"topic": "SQL", "difficulty": "EASY", "technology": "SQL", "questionType": "TECHNICAL", "content": "What is the difference between an INNER JOIN and a LEFT JOIN?", "idealAnswerNotes": "INNER JOIN returns matching rows only; LEFT JOIN returns all left rows with NULLs for unmatched right rows."},
-  {"topic": "SQL", "difficulty": "MEDIUM", "technology": "SQL", "questionType": "TECHNICAL", "content": "How would you find duplicate rows in a table using SQL, and how would you remove them while keeping one copy?", "idealAnswerNotes": "GROUP BY with HAVING COUNT(*) > 1, or window function ROW_NUMBER() PARTITION BY to identify and delete extras."},
-  {"topic": "SQL", "difficulty": "MEDIUM", "technology": "SQL", "questionType": "TECHNICAL", "content": "Explain how a database index speeds up queries, and when an index can hurt performance.", "idealAnswerNotes": "B-tree index avoids full table scan for lookups/range queries; hurts write performance and storage; unnecessary indexes on low-cardinality columns."},
-  {"topic": "SQL", "difficulty": "HARD", "technology": "SQL", "questionType": "TECHNICAL", "content": "Explain the difference between the READ COMMITTED and REPEATABLE READ isolation levels, and what anomalies each prevents.", "idealAnswerNotes": "READ COMMITTED prevents dirty reads but allows non-repeatable reads; REPEATABLE READ additionally prevents non-repeatable reads but may allow phantom reads depending on DB."},
-
-  {"topic": "DBMS", "difficulty": "EASY", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "What is database normalization, and why would you normalize a schema?", "idealAnswerNotes": "Reduces redundancy and update anomalies via 1NF/2NF/3NF, at the cost of more joins."},
-  {"topic": "DBMS", "difficulty": "MEDIUM", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "Explain ACID properties in the context of a relational database.", "idealAnswerNotes": "Atomicity, Consistency, Isolation, Durability, with a concrete example of a transaction (e.g. money transfer)."},
-  {"topic": "DBMS", "difficulty": "MEDIUM", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "When would you choose a NoSQL database over a relational database?", "idealAnswerNotes": "Flexible/evolving schema, horizontal scalability, specific access patterns (document/key-value/graph), trade-off against strong relational consistency."},
-  {"topic": "DBMS", "difficulty": "HARD", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "How would you design a database schema to avoid deadlocks in a system with high write concurrency?", "idealAnswerNotes": "Consistent lock ordering, short transactions, appropriate isolation level, retry with backoff, avoiding long-held locks on hot rows."},
-
-  {"topic": "OPERATING_SYSTEMS", "difficulty": "EASY", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "What is the difference between a process and a thread?", "idealAnswerNotes": "Process: independent memory space; thread: shares memory within a process, cheaper context switch, needs synchronization."},
-  {"topic": "OPERATING_SYSTEMS", "difficulty": "MEDIUM", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "Explain deadlock and the four necessary conditions for it to occur.", "idealAnswerNotes": "Mutual exclusion, hold and wait, no preemption, circular wait. Prevention strategies negate at least one condition."},
-  {"topic": "OPERATING_SYSTEMS", "difficulty": "MEDIUM", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "What is virtual memory and how does paging work?", "idealAnswerNotes": "Abstraction giving each process its own address space, page tables mapping virtual to physical pages, page faults, demand paging."},
-  {"topic": "OPERATING_SYSTEMS", "difficulty": "HARD", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "Compare mutexes, semaphores, and monitors as synchronization primitives, and when you'd use each.", "idealAnswerNotes": "Mutex: binary lock, ownership; semaphore: counting, can be signaled by non-owner; monitor: higher-level construct with condition variables (e.g. Java's synchronized+wait/notify)."},
-
-  {"topic": "COMPUTER_NETWORKS", "difficulty": "EASY", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "What happens when you type a URL into a browser and press enter, at a high level?", "idealAnswerNotes": "DNS resolution, TCP handshake, TLS negotiation, HTTP request/response, rendering. Doesn't need to be exhaustive but should show understanding of layers."},
-  {"topic": "COMPUTER_NETWORKS", "difficulty": "MEDIUM", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "Explain the difference between TCP and UDP, and give an example use case for each.", "idealAnswerNotes": "TCP: connection-oriented, reliable, ordered (e.g. HTTP, file transfer). UDP: connectionless, lower latency, no delivery guarantee (e.g. video streaming, DNS)."},
-  {"topic": "COMPUTER_NETWORKS", "difficulty": "MEDIUM", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "What is the purpose of HTTPS, and what does the TLS handshake accomplish?", "idealAnswerNotes": "Encryption, integrity, authentication via certificates; handshake negotiates cipher suite and exchanges keys (e.g. via asymmetric crypto then symmetric session keys)."},
-  {"topic": "COMPUTER_NETWORKS", "difficulty": "HARD", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "How would you design rate limiting for a public API, and what algorithms could you use?", "idealAnswerNotes": "Token bucket, leaky bucket, fixed/sliding window counters; where state lives (Redis for distributed), per-user vs per-IP keys, handling burst traffic."},
-
-  {"topic": "OOP", "difficulty": "EASY", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "Explain the four pillars of object-oriented programming with examples.", "idealAnswerNotes": "Encapsulation, abstraction, inheritance, polymorphism, each with a concrete code-level example."},
-  {"topic": "OOP", "difficulty": "MEDIUM", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "What is the difference between composition and inheritance, and why is 'favor composition over inheritance' common advice?", "idealAnswerNotes": "Inheritance creates tight coupling and fragile base class problems; composition is more flexible and testable, avoids deep hierarchies."},
-  {"topic": "OOP", "difficulty": "MEDIUM", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "Explain the SOLID principles briefly.", "idealAnswerNotes": "Single responsibility, Open/closed, Liskov substitution, Interface segregation, Dependency inversion, ideally with a short example for one or two."},
-  {"topic": "OOP", "difficulty": "HARD", "technology": null, "questionType": "CS_FUNDAMENTALS", "content": "Describe a scenario where the Liskov Substitution Principle was violated in a design you've seen or can imagine, and how you'd fix it.", "idealAnswerNotes": "Classic example: Square extends Rectangle breaking setWidth/setHeight contracts. Fix via composition or separate abstractions."},
-
-  {"topic": "SYSTEM_DESIGN", "difficulty": "EASY", "technology": null, "questionType": "SYSTEM_DESIGN", "content": "How would you design a URL shortener service? Cover the core components at a high level.", "idealAnswerNotes": "ID generation (counter/hash), storage schema, redirect endpoint, caching for hot links, basic scaling considerations."},
-  {"topic": "SYSTEM_DESIGN", "difficulty": "MEDIUM", "technology": null, "questionType": "SYSTEM_DESIGN", "content": "How would you design a rate limiter that works across multiple backend instances?", "idealAnswerNotes": "Centralized store (Redis) for shared counters, token bucket/sliding window, atomic operations, TTL-based expiry."},
-  {"topic": "SYSTEM_DESIGN", "difficulty": "MEDIUM", "technology": null, "questionType": "SYSTEM_DESIGN", "content": "How would you design a notification system that supports email, SMS, and push notifications at scale?", "idealAnswerNotes": "Message queue for decoupling, worker pools per channel, retry/backoff, idempotency, provider abstraction, delivery tracking."},
-  {"topic": "SYSTEM_DESIGN", "difficulty": "HARD", "technology": null, "questionType": "SYSTEM_DESIGN", "content": "How would you design a distributed job scheduler that guarantees a job runs exactly once even if a worker crashes mid-execution?", "idealAnswerNotes": "Leader election or distributed locks, heartbeats/lease renewal, idempotent job execution, dead-letter handling, at-least-once + idempotency to approximate exactly-once."},
-  {"topic": "SYSTEM_DESIGN", "difficulty": "HARD", "technology": null, "questionType": "SYSTEM_DESIGN", "content": "How would you design the backend for a resume/job matching platform like this one, focusing on how you'd keep embeddings and match scores fresh as resumes and jobs change?", "idealAnswerNotes": "Event-driven re-embedding on update, async processing via queue, caching computed scores with invalidation, vector index maintenance, versioning embeddings when the model changes."},
-
-  {"topic": "BEHAVIORAL", "difficulty": "EASY", "technology": null, "questionType": "BEHAVIORAL", "content": "Tell me about a time you disagreed with a teammate on a technical decision. How did you handle it?", "idealAnswerNotes": "Look for STAR structure, respectful disagreement, data/reasoning-driven resolution, outcome and learning."},
-  {"topic": "BEHAVIORAL", "difficulty": "EASY", "technology": null, "questionType": "BEHAVIORAL", "content": "Describe a project you're particularly proud of. What was your specific contribution?", "idealAnswerNotes": "Clarity on individual vs team contribution, technical depth, measurable impact if possible."},
-  {"topic": "BEHAVIORAL", "difficulty": "MEDIUM", "technology": null, "questionType": "BEHAVIORAL", "content": "Tell me about a time you had to meet a tight deadline. What trade-offs did you make?", "idealAnswerNotes": "Prioritization reasoning, communication with stakeholders, technical debt trade-offs acknowledged, follow-up plan."},
-  {"topic": "BEHAVIORAL", "difficulty": "MEDIUM", "technology": null, "questionType": "BEHAVIORAL", "content": "Describe a situation where you had to learn a new technology quickly to complete a project. How did you approach it?", "idealAnswerNotes": "Learning strategy, resourcefulness, application to the problem, outcome."},
-  {"topic": "BEHAVIORAL", "difficulty": "HARD", "technology": null, "questionType": "BEHAVIORAL", "content": "Tell me about a time a project you worked on failed or fell significantly short of its goal. What did you learn?", "idealAnswerNotes": "Ownership without excessive self-blame, honest root-cause analysis, concrete lessons applied afterward."}
+  {
+    "topic": "DSA",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "Given an array of integers, how would you find two numbers that add up to a specific target? Walk through your approach and its time complexity.",
+    "idealAnswerNotes": "Expect a hash-map one-pass approach for O(n) time, O(n) space, vs brute force O(n^2). Look for correct handling of duplicates and mention of trade-offs."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "Explain the difference between an array and a linked list, and give a scenario where you'd prefer each.",
+    "idealAnswerNotes": "Should mention contiguous memory vs nodes+pointers, O(1) index access vs O(n), insertion/deletion trade-offs."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "How would you detect a cycle in a linked list? Describe an approach and its complexity.",
+    "idealAnswerNotes": "Floyd's cycle detection (slow/fast pointers), O(n) time O(1) space. Alternative: hash set O(n) space."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "Explain how a binary search tree works and how you would validate whether a given binary tree is a valid BST.",
+    "idealAnswerNotes": "In-order traversal should be sorted, or recursive min/max bound checking. O(n) time."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "Given a string, how would you find the length of the longest substring without repeating characters?",
+    "idealAnswerNotes": "Sliding window with a hash map/set tracking last seen index, O(n) time O(min(n, charset)) space."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "How would you find the k-th largest element in an unsorted array in better than O(n log n) average time?",
+    "idealAnswerNotes": "Quickselect average O(n), worst O(n^2); or a min-heap of size k, O(n log k)."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "Explain dynamic programming with an example, such as computing the longest common subsequence between two strings.",
+    "idealAnswerNotes": "Overlapping subproblems + optimal substructure, 2D DP table, O(m*n) time and space, with possible space optimization."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "EASY",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "What is the difference between an interface and an abstract class in Java?",
+    "idealAnswerNotes": "Multiple inheritance of interfaces, default methods since Java 8, abstract classes can hold state and constructors."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "EASY",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "Explain the difference between ArrayList and LinkedList in Java, and when you'd choose each.",
+    "idealAnswerNotes": "ArrayList: backed by array, O(1) get, O(n) insert/remove in middle. LinkedList: O(1) insert/remove at ends, O(n) get."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "MEDIUM",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "How does Java's garbage collector work at a high level, and what causes a memory leak in a garbage-collected language?",
+    "idealAnswerNotes": "Generational GC (young/old gen), mark-and-sweep concepts. Leaks from lingering references (static collections, listeners, caches without eviction)."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "MEDIUM",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "What is the difference between checked and unchecked exceptions in Java, and how should each be used?",
+    "idealAnswerNotes": "Checked extends Exception (must be declared/caught), unchecked extends RuntimeException. Checked for recoverable conditions, unchecked for programming errors."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "MEDIUM",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "Explain how HashMap works internally in Java, including how collisions are handled.",
+    "idealAnswerNotes": "Hashing to buckets, treeification of large buckets since Java 8, load factor and resizing, equals/hashCode contract."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "HARD",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "How would you safely share mutable state between threads in Java without using synchronized on every method?",
+    "idealAnswerNotes": "java.util.concurrent primitives, ConcurrentHashMap, atomic classes, immutability, volatile for visibility, minimizing lock scope."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "EASY",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "What is dependency injection, and how does Spring implement it?",
+    "idealAnswerNotes": "IoC container manages bean lifecycle, constructor/setter/field injection, @Autowired, @Component/@Service/@Repository stereotypes."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "MEDIUM",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "Explain the difference between @Component, @Service, @Repository, and @Controller in Spring.",
+    "idealAnswerNotes": "All are stereotypes of @Component; @Repository adds exception translation, @Controller/@RestController for web layer, semantic clarity for layering."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "MEDIUM",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "How does Spring Boot auto-configuration work, and how would you exclude a specific auto-configuration?",
+    "idealAnswerNotes": "Conditional beans based on classpath/properties, @EnableAutoConfiguration, spring.factories/AutoConfiguration.imports, @SpringBootApplication(exclude=...)."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "MEDIUM",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "How would you handle validation errors and exceptions globally in a Spring Boot REST API?",
+    "idealAnswerNotes": "@Valid on request bodies, @ExceptionHandler / @RestControllerAdvice for centralized error responses, meaningful HTTP status codes."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "HARD",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "How does Spring manage transactions with @Transactional, and what are common pitfalls (e.g. self-invocation)?",
+    "idealAnswerNotes": "Proxy-based AOP, self-invocation bypasses the proxy so @Transactional has no effect, propagation/isolation levels, rollback rules."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "EASY",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "What is the difference between state and props in React?",
+    "idealAnswerNotes": "Props: read-only, passed from parent. State: local, mutable via setState/useState, triggers re-render."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "MEDIUM",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "Explain the React component lifecycle (or effect timing with hooks) and when you'd use useEffect vs useLayoutEffect.",
+    "idealAnswerNotes": "Mount/update/unmount, useEffect runs after paint (async), useLayoutEffect runs before paint synchronously (for measuring DOM)."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "MEDIUM",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "How would you avoid unnecessary re-renders in a large React application?",
+    "idealAnswerNotes": "React.memo, useMemo/useCallback, proper key usage, splitting state, avoiding inline object/function props, virtualization for long lists."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "HARD",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "How does React's reconciliation algorithm work, and why does the key prop matter in lists?",
+    "idealAnswerNotes": "Virtual DOM diffing, element type + key identity determine reuse vs remount, stable keys prevent state loss and unnecessary DOM churn."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "EASY",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "What is the difference between an INNER JOIN and a LEFT JOIN?",
+    "idealAnswerNotes": "INNER JOIN returns matching rows only; LEFT JOIN returns all left rows with NULLs for unmatched right rows."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "MEDIUM",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "How would you find duplicate rows in a table using SQL, and how would you remove them while keeping one copy?",
+    "idealAnswerNotes": "GROUP BY with HAVING COUNT(*) > 1, or window function ROW_NUMBER() PARTITION BY to identify and delete extras."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "MEDIUM",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "Explain how a database index speeds up queries, and when an index can hurt performance.",
+    "idealAnswerNotes": "B-tree index avoids full table scan for lookups/range queries; hurts write performance and storage; unnecessary indexes on low-cardinality columns."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "HARD",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "Explain the difference between the READ COMMITTED and REPEATABLE READ isolation levels, and what anomalies each prevents.",
+    "idealAnswerNotes": "READ COMMITTED prevents dirty reads but allows non-repeatable reads; REPEATABLE READ additionally prevents non-repeatable reads but may allow phantom reads depending on DB."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is database normalization, and why would you normalize a schema?",
+    "idealAnswerNotes": "Reduces redundancy and update anomalies via 1NF/2NF/3NF, at the cost of more joins."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Explain ACID properties in the context of a relational database.",
+    "idealAnswerNotes": "Atomicity, Consistency, Isolation, Durability, with a concrete example of a transaction (e.g. money transfer)."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "When would you choose a NoSQL database over a relational database?",
+    "idealAnswerNotes": "Flexible/evolving schema, horizontal scalability, specific access patterns (document/key-value/graph), trade-off against strong relational consistency."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How would you design a database schema to avoid deadlocks in a system with high write concurrency?",
+    "idealAnswerNotes": "Consistent lock ordering, short transactions, appropriate isolation level, retry with backoff, avoiding long-held locks on hot rows."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the difference between a process and a thread?",
+    "idealAnswerNotes": "Process: independent memory space; thread: shares memory within a process, cheaper context switch, needs synchronization."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Explain deadlock and the four necessary conditions for it to occur.",
+    "idealAnswerNotes": "Mutual exclusion, hold and wait, no preemption, circular wait. Prevention strategies negate at least one condition."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is virtual memory and how does paging work?",
+    "idealAnswerNotes": "Abstraction giving each process its own address space, page tables mapping virtual to physical pages, page faults, demand paging."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Compare mutexes, semaphores, and monitors as synchronization primitives, and when you'd use each.",
+    "idealAnswerNotes": "Mutex: binary lock, ownership; semaphore: counting, can be signaled by non-owner; monitor: higher-level construct with condition variables (e.g. Java's synchronized+wait/notify)."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What happens when you type a URL into a browser and press enter, at a high level?",
+    "idealAnswerNotes": "DNS resolution, TCP handshake, TLS negotiation, HTTP request/response, rendering. Doesn't need to be exhaustive but should show understanding of layers."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Explain the difference between TCP and UDP, and give an example use case for each.",
+    "idealAnswerNotes": "TCP: connection-oriented, reliable, ordered (e.g. HTTP, file transfer). UDP: connectionless, lower latency, no delivery guarantee (e.g. video streaming, DNS)."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the purpose of HTTPS, and what does the TLS handshake accomplish?",
+    "idealAnswerNotes": "Encryption, integrity, authentication via certificates; handshake negotiates cipher suite and exchanges keys (e.g. via asymmetric crypto then symmetric session keys)."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How would you design rate limiting for a public API, and what algorithms could you use?",
+    "idealAnswerNotes": "Token bucket, leaky bucket, fixed/sliding window counters; where state lives (Redis for distributed), per-user vs per-IP keys, handling burst traffic."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Explain the four pillars of object-oriented programming with examples.",
+    "idealAnswerNotes": "Encapsulation, abstraction, inheritance, polymorphism, each with a concrete code-level example."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the difference between composition and inheritance, and why is 'favor composition over inheritance' common advice?",
+    "idealAnswerNotes": "Inheritance creates tight coupling and fragile base class problems; composition is more flexible and testable, avoids deep hierarchies."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Explain the SOLID principles briefly.",
+    "idealAnswerNotes": "Single responsibility, Open/closed, Liskov substitution, Interface segregation, Dependency inversion, ideally with a short example for one or two."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Describe a scenario where the Liskov Substitution Principle was violated in a design you've seen or can imagine, and how you'd fix it.",
+    "idealAnswerNotes": "Classic example: Square extends Rectangle breaking setWidth/setHeight contracts. Fix via composition or separate abstractions."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "How would you design a URL shortener service? Cover the core components at a high level.",
+    "idealAnswerNotes": "ID generation (counter/hash), storage schema, redirect endpoint, caching for hot links, basic scaling considerations."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "How would you design a rate limiter that works across multiple backend instances?",
+    "idealAnswerNotes": "Centralized store (Redis) for shared counters, token bucket/sliding window, atomic operations, TTL-based expiry."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "How would you design a notification system that supports email, SMS, and push notifications at scale?",
+    "idealAnswerNotes": "Message queue for decoupling, worker pools per channel, retry/backoff, idempotency, provider abstraction, delivery tracking."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "How would you design a distributed job scheduler that guarantees a job runs exactly once even if a worker crashes mid-execution?",
+    "idealAnswerNotes": "Leader election or distributed locks, heartbeats/lease renewal, idempotent job execution, dead-letter handling, at-least-once + idempotency to approximate exactly-once."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "How would you design the backend for a resume/job matching platform like this one, focusing on how you'd keep embeddings and match scores fresh as resumes and jobs change?",
+    "idealAnswerNotes": "Event-driven re-embedding on update, async processing via queue, caching computed scores with invalidation, vector index maintenance, versioning embeddings when the model changes."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Tell me about a time you disagreed with a teammate on a technical decision. How did you handle it?",
+    "idealAnswerNotes": "Look for STAR structure, respectful disagreement, data/reasoning-driven resolution, outcome and learning."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Describe a project you're particularly proud of. What was your specific contribution?",
+    "idealAnswerNotes": "Clarity on individual vs team contribution, technical depth, measurable impact if possible."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Tell me about a time you had to meet a tight deadline. What trade-offs did you make?",
+    "idealAnswerNotes": "Prioritization reasoning, communication with stakeholders, technical debt trade-offs acknowledged, follow-up plan."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Describe a situation where you had to learn a new technology quickly to complete a project. How did you approach it?",
+    "idealAnswerNotes": "Learning strategy, resourcefulness, application to the problem, outcome."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Tell me about a time a project you worked on failed or fell significantly short of its goal. What did you learn?",
+    "idealAnswerNotes": "Ownership without excessive self-blame, honest root-cause analysis, concrete lessons applied afterward."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Explain a technical concept you know well to someone non-technical, using an example from your own work.",
+    "idealAnswerNotes": "Look for a clear analogy, no unexplained jargon, checking the listener's understanding, and a concrete example. Strong answers adapt depth to the audience."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "How do you keep your technical skills up to date? Give a recent example of something you learned and then applied.",
+    "idealAnswerNotes": "Expect concrete habits (official docs, side projects, reading other people's code, courses) and a specific recent example with an outcome, not a vague 'I read blogs'."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Tell me about a time you found and fixed a bug that others had missed. How did you track it down?",
+    "idealAnswerNotes": "Look for a systematic approach (reproducing, narrowing down, logs, bisecting), verifying the fix with a test, and communicating it. Curiosity and ownership are strong signals."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Describe a time a requirement was unclear or kept changing. What did you do?",
+    "idealAnswerNotes": "Expect clarifying questions, small iterations or prototypes to get early feedback, writing decisions down, and keeping stakeholders aligned. Red flag: building the wrong thing silently."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Describe a production incident or serious bug you were involved in. How did you diagnose it, and what changed afterwards?",
+    "idealAnswerNotes": "Look for mitigation before root-causing, evidence-driven diagnosis (metrics, logs, traces), a blameless postmortem, and concrete prevention such as tests, alerts or process changes."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Tell me about an important decision you had to make with incomplete information.",
+    "idealAnswerNotes": "Strong answers separate reversible from irreversible decisions, gather the minimum data needed, state assumptions and risks, set a checkpoint to revisit, and reflect honestly on the outcome."
+  },
+  {
+    "topic": "BEHAVIORAL",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "BEHAVIORAL",
+    "content": "Tell me about a time you received critical feedback on your work. What did you change as a result?",
+    "idealAnswerNotes": "Look for openness rather than defensiveness, a specific behaviour change, and evidence that it stuck. Ownership of the problem matters more than how the feedback was delivered."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is DNS, and how does a domain name get resolved to an IP address?",
+    "idealAnswerNotes": "Expect the hierarchy (root, TLD, authoritative servers), a recursive resolver doing the lookups and caching results by TTL, and common record types (A, AAAA, CNAME, MX)."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the difference between an IP address and a MAC address, and which layer does each belong to?",
+    "idealAnswerNotes": "IP is a logical, routable layer-3 address; MAC is a layer-2 hardware address valid on the local link. ARP maps IP to MAC, and the MAC changes at every hop while the IP stays the same."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What are the main HTTP methods and status code classes? When would you use PUT versus PATCH?",
+    "idealAnswerNotes": "Expect GET/POST/PUT/PATCH/DELETE semantics, safety and idempotency (GET, PUT, DELETE are idempotent), status classes 1xx-5xx with examples, and PUT replacing a whole resource vs PATCH partially updating it."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Explain the TCP three-way handshake and why it is needed.",
+    "idealAnswerNotes": "SYN, SYN-ACK, ACK to agree initial sequence numbers and confirm both directions work. Bonus: SYN floods and SYN cookies, FIN/ACK teardown, and TIME_WAIT."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What changed between HTTP/1.1, HTTP/2 and HTTP/3, and why?",
+    "idealAnswerNotes": "HTTP/1.1 keep-alive still suffers head-of-line blocking; HTTP/2 multiplexes streams over one TCP connection with header compression (HPACK); HTTP/3 runs over QUIC (UDP) to remove TCP head-of-line blocking and speed up handshakes."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How does TCP congestion control work, and how is it different from flow control?",
+    "idealAnswerNotes": "Slow start, congestion avoidance (additive increase, multiplicative decrease), the congestion window vs the receiver window, loss as a signal, fast retransmit/recovery. Bonus: CUBIC and BBR."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How do WebSockets work, and how would you scale a service that holds many long-lived connections?",
+    "idealAnswerNotes": "HTTP Upgrade handshake then full-duplex frames. Scaling: load balancer support and idle timeouts, connection limits and file descriptors, heartbeats, and a pub/sub layer (e.g. Redis) to fan messages out across nodes, plus backpressure."
+  },
+  {
+    "topic": "COMPUTER_NETWORKS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Two services in the same data center see intermittent latency spikes between them. How would you debug it?",
+    "idealAnswerNotes": "Measure first (p99s, distributed traces), then isolate: DNS lookups, connection pooling and TLS handshake reuse, TCP retransmits (ss/netstat), GC pauses vs network, saturation, MTU issues, and packet captures. Methodical elimination is the key signal."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the difference between a primary key, a unique key and a foreign key?",
+    "idealAnswerNotes": "A primary key uniquely identifies a row and is never NULL (one per table); a unique key also enforces uniqueness but can allow NULLs and there can be several; a foreign key references another table's key to enforce referential integrity, with ON DELETE behaviours."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the difference between OLTP and OLAP workloads?",
+    "idealAnswerNotes": "OLTP: many small, short transactions (reads/writes of a few rows), normalized schemas, row stores. OLAP: large analytical scans and aggregations, often denormalized/star schemas and column stores, fed by ETL into a warehouse."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is denormalization, and when is it a good idea?",
+    "idealAnswerNotes": "Deliberately adding redundancy to speed up reads (fewer joins), at the cost of write complexity and consistency risk. Good for read-heavy reporting; alternatives include materialized views and caching."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Explain the difference between clustered and non-clustered (secondary) indexes.",
+    "idealAnswerNotes": "A clustered index defines the physical order of rows (one per table, e.g. InnoDB's primary key); secondary indexes point to the row or primary key, so lookups may need an extra hop. Covering indexes avoid it. Bonus: PostgreSQL stores rows in a heap."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is a write-ahead log (WAL), and how does it help a database recover from a crash?",
+    "idealAnswerNotes": "Changes are written to a sequential log (and flushed) before data pages, so after a crash the database replays the log to redo committed work. Mentions of checkpoints, durability vs fsync cost, and replication via WAL shipping are strong."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How does MVCC work in PostgreSQL, and why does VACUUM exist?",
+    "idealAnswerNotes": "Each update creates a new row version tagged with transaction IDs (xmin/xmax); transactions read a consistent snapshot, so readers don't block writers. Dead versions accumulate (bloat), and VACUUM/autovacuum reclaims them and prevents transaction ID wraparound."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How would you shard a very large table, and what new problems does sharding introduce?",
+    "idealAnswerNotes": "Choose a shard key with high cardinality and even load, hash vs range sharding, avoiding hotspots. New problems: cross-shard queries and transactions, rebalancing, globally unique IDs. Strong answers try indexing, partitioning and read replicas first."
+  },
+  {
+    "topic": "DBMS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How does primary-replica replication work, and what does replication lag mean for an application?",
+    "idealAnswerNotes": "The primary streams its log to replicas, synchronously or asynchronously. Async lag breaks read-after-write consistency, so route a user's reads to the primary after their writes or use session consistency. Also failover/promotion and split-brain risks."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "How would you reverse a singly linked list? Explain the iterative approach and its complexity.",
+    "idealAnswerNotes": "Iterate with three pointers (previous, current, next), re-pointing each node; O(n) time, O(1) space. A recursive solution works too but uses O(n) stack."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "How would you check whether a string of brackets like \"([]{})\" is balanced?",
+    "idealAnswerNotes": "Push opening brackets on a stack; for each closing bracket check the top matches and pop; the string is balanced if the stack is empty at the end. O(n) time and space."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "Given a list of intervals, how would you merge all the overlapping ones?",
+    "idealAnswerNotes": "Sort by start time, then sweep: extend the current interval when the next one overlaps, otherwise start a new one. O(n log n) for the sort. Watch edge cases such as touching intervals and an empty input."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "Design an LRU cache that supports get and put in O(1) time.",
+    "idealAnswerNotes": "A hash map from key to node plus a doubly linked list ordered by recency: move a node to the front on access and evict from the tail. Bonus: Java's LinkedHashMap with access order and removeEldestEntry, and thread safety."
+  },
+  {
+    "topic": "DSA",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "DSA",
+    "content": "Given tasks with dependencies, return an order in which they can run, or report that it is impossible.",
+    "idealAnswerNotes": "Topological sort: Kahn's algorithm with in-degree counts and a queue, or DFS with visit states. O(V + E). If not every node gets processed there is a cycle, so no valid order exists."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "EASY",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "What is the difference between == and equals() in Java, and why must hashCode() be overridden together with equals()?",
+    "idealAnswerNotes": "== compares references (or primitive values); equals() compares logical equality. Hash-based collections require that equal objects have equal hash codes, otherwise HashMap and HashSet lookups break."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "EASY",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "What is the difference between String, StringBuilder and StringBuffer?",
+    "idealAnswerNotes": "String is immutable (and interned in the string pool); StringBuilder is a mutable, unsynchronized buffer for building strings efficiently, e.g. in loops; StringBuffer is the older synchronized variant, rarely needed today."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "MEDIUM",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "What does the volatile keyword guarantee in Java, and what does it not guarantee?",
+    "idealAnswerNotes": "Visibility and ordering (a happens-before relationship between a write and later reads), but not atomicity of compound operations such as count++. Use AtomicInteger or locks for those. Bonus: double-checked locking needs volatile."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "HARD",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "What are virtual threads in Java 21, and when do they help or not help?",
+    "idealAnswerNotes": "Lightweight threads scheduled by the JVM onto carrier threads, ideal for large numbers of blocking I/O tasks. They don't speed up CPU-bound work, can be pinned by synchronized blocks or native calls, and need care with ThreadLocals."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "HARD",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "How does ConcurrentHashMap stay thread-safe without locking the whole map?",
+    "idealAnswerNotes": "Since Java 8: CAS to insert into empty bins, locking only the head node of a bin for updates, converting long bins to trees, and counter cells for size. It forbids null keys and values and has weakly consistent iterators."
+  },
+  {
+    "topic": "JAVA",
+    "difficulty": "HARD",
+    "technology": "Java",
+    "questionType": "TECHNICAL",
+    "content": "How do Java streams evaluate lazily, and when can a parallel stream make code slower?",
+    "idealAnswerNotes": "Intermediate operations build a pipeline that runs only at the terminal operation, fusing steps and short-circuiting. Parallel streams use the common ForkJoinPool; splitting overhead, small inputs, ordering, blocking I/O or shared mutable state can make them slower or incorrect."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "EASY",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "How do Spring profiles and externalized configuration work across environments?",
+    "idealAnswerNotes": "spring.profiles.active selects profile-specific files (application-prod.yml); environment variables override properties via relaxed binding; @ConfigurationProperties binds typed config. Secrets belong in the environment, not the repo."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "EASY",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "What is the difference between @Controller and @RestController, and what does @RequestBody do?",
+    "idealAnswerNotes": "@RestController is @Controller plus @ResponseBody, so return values are serialized (e.g. to JSON via Jackson) instead of resolving views. @RequestBody deserializes the request body into an object, usually with @Valid for validation."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "EASY",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "What is Spring Boot Actuator, and what would you expose in production?",
+    "idealAnswerNotes": "Operational endpoints: health (with liveness/readiness for orchestrators), metrics via Micrometer (e.g. Prometheus), info. Expose only what's needed and protect or disable sensitive ones such as env and heapdump."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "MEDIUM",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "What is the N+1 query problem in JPA/Hibernate, and how do you fix it?",
+    "idealAnswerNotes": "Loading a list and then lazily loading a relation for each item runs 1 + N queries. Fix with fetch joins, @EntityGraph, or batch fetching, and detect it by watching SQL logs or query counts in tests."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "HARD",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "How does Spring Security authenticate a request that carries a JWT?",
+    "idealAnswerNotes": "A filter in the SecurityFilterChain (e.g. a OncePerRequestFilter) extracts and validates the token's signature and expiry, then puts an Authentication into the SecurityContext. Sessions are stateless; an AuthenticationEntryPoint returns 401; CORS and CSRF need deliberate configuration."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "HARD",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "How would you make a Spring Boot service resilient to a slow or failing downstream API?",
+    "idealAnswerNotes": "Timeouts on every call, retries with exponential backoff and jitter only for idempotent operations, a circuit breaker (e.g. Resilience4j), bulkheads to isolate thread pools, fallbacks or cached responses, and monitoring."
+  },
+  {
+    "topic": "SPRING_BOOT",
+    "difficulty": "HARD",
+    "technology": "Spring Boot",
+    "questionType": "TECHNICAL",
+    "content": "How would you add caching to a Spring Boot service, and how do you keep the cache consistent with the database?",
+    "idealAnswerNotes": "@Cacheable/@CachePut/@CacheEvict with explicit keys, a shared store such as Redis, TTLs, and evicting or updating entries on writes (cache-aside). Strong answers discuss stale reads, cache stampedes, and what is safe to cache."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "EASY",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "What are controlled and uncontrolled components in React forms?",
+    "idealAnswerNotes": "Controlled inputs take their value from state and update it via onChange (single source of truth, easy validation); uncontrolled inputs keep their value in the DOM and are read via refs (defaultValue). Know when each is appropriate."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "EASY",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "What is JSX, and how does it become JavaScript?",
+    "idealAnswerNotes": "Syntax sugar for creating React elements, compiled by tools like Babel, TypeScript or esbuild into jsx()/React.createElement calls. Expressions go in braces, attributes are camelCase (className), and lists need keys."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "EASY",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "What does 'lifting state up' mean, and when does prop drilling become a problem?",
+    "idealAnswerNotes": "Move shared state to the closest common parent and pass values and callbacks down. Prop drilling through many layers hurts readability and coupling; Context or component composition can help."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "MEDIUM",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "What are custom hooks, and what makes a good one?",
+    "idealAnswerNotes": "Functions starting with 'use' that reuse stateful logic using other hooks, following the rules of hooks. A good one has a clear single purpose, a small return API, and is easy to test, e.g. useDebounce or useFetch."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "MEDIUM",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "How would you manage state that many components need? Compare Context, a client state library and a server-state cache.",
+    "idealAnswerNotes": "Context suits low-frequency global values but re-renders consumers; libraries such as Redux or Zustand handle complex client state; tools such as React Query/TanStack Query handle server state with caching, deduplication and refetching."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "HARD",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "What are the trade-offs between client-side rendering, server-side rendering and static generation?",
+    "idealAnswerNotes": "Compare time to first byte and first paint, SEO, hydration cost, caching, and data freshness. Static generation is fastest for content that rarely changes; SSR suits personalized or fresh pages; CSR suits app-like dashboards. Bonus: streaming SSR."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "HARD",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "How do React.lazy and Suspense improve load time, and what can go wrong?",
+    "idealAnswerNotes": "Code splitting loads each route or component chunk on demand, with Suspense showing a fallback. Pitfalls: request waterfalls, layout shift, and chunk-load failures after a new deploy, which need an error boundary that offers a reload. Preloading likely routes helps."
+  },
+  {
+    "topic": "REACT",
+    "difficulty": "HARD",
+    "technology": "React",
+    "questionType": "TECHNICAL",
+    "content": "How would you design error handling so one failing widget doesn't blank the whole React page?",
+    "idealAnswerNotes": "Place error boundaries around independent areas with useful fallback UIs, report errors to logging, and allow retry or reset. Boundaries don't catch async or event-handler errors, so handle those in the data layer and show inline errors."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "EASY",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "What is the difference between WHERE and HAVING?",
+    "idealAnswerNotes": "WHERE filters rows before grouping; HAVING filters groups after aggregation, e.g. departments with more than 10 employees. Using WHERE when possible is cheaper."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "EASY",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "What is the difference between DELETE, TRUNCATE and DROP?",
+    "idealAnswerNotes": "DELETE removes selected rows (with WHERE), fires triggers and is fully logged; TRUNCATE quickly removes all rows and often resets identity counters; DROP removes the table itself. Transactional behaviour differs by database."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "EASY",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "What does GROUP BY do? Write a query that counts orders per customer.",
+    "idealAnswerNotes": "SELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id. Every selected non-aggregated column must be in GROUP BY. Know COUNT(*) vs COUNT(column) with NULLs and ordering the result."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "MEDIUM",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "Write a query to find the second-highest salary in an employees table.",
+    "idealAnswerNotes": "Options: SELECT DISTINCT salary ... ORDER BY salary DESC LIMIT 1 OFFSET 1; a MAX below the MAX subquery; or DENSE_RANK() = 2. Handle duplicate salaries and return NULL when there is no second value."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "MEDIUM",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "What are window functions? Use one to rank employees by salary within each department.",
+    "idealAnswerNotes": "RANK()/DENSE_RANK()/ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC). Unlike GROUP BY they keep every row while computing per-group values. Know how the three ranking functions treat ties."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "HARD",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "A query that used to be fast is now slow. How do you investigate and fix it?",
+    "idealAnswerNotes": "Run EXPLAIN (ANALYZE) and compare estimated vs actual rows; look for sequential scans, bad join orders or sorts spilling to disk. Fixes: the right composite index (column order matters), refreshing statistics, avoiding functions on indexed columns, keyset pagination, rewriting the query."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "HARD",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "Write a query to find users who logged in on at least three consecutive days.",
+    "idealAnswerNotes": "A gaps-and-islands problem: deduplicate dates per user, subtract ROW_NUMBER() (in days) from the date to get a group key for each consecutive run, then GROUP BY user and key HAVING COUNT(*) >= 3. LAG/LEAD solutions are also fine."
+  },
+  {
+    "topic": "SQL",
+    "difficulty": "HARD",
+    "technology": "SQL",
+    "questionType": "TECHNICAL",
+    "content": "How do you prevent SQL injection, and why do prepared statements work?",
+    "idealAnswerNotes": "Bind parameters so user input is sent as data, never parsed as SQL; ORMs do this by default. Never concatenate input into queries; whitelist identifiers like column names when they must be dynamic; use a least-privilege database user."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "What is a load balancer, and what algorithms can it use to distribute traffic?",
+    "idealAnswerNotes": "Spreads requests across servers using round robin, least connections or IP/consistent hashing, with health checks to skip unhealthy nodes. Know layer-4 vs layer-7 balancing and why stateless servers make it easier."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "Where can you add caching in a typical web application, and what are the risks?",
+    "idealAnswerNotes": "Browser, CDN, in-process memory, a distributed cache such as Redis, and the database's own cache. Risks: stale data, invalidation complexity, cache stampedes, and memory cost; know cache-aside and TTLs."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "What is the difference between horizontal and vertical scaling?",
+    "idealAnswerNotes": "Vertical: a bigger machine, simple but with a ceiling and a single point of failure. Horizontal: more machines, which needs stateless services, load balancing and a plan for shared state and the database."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "Explain the CAP theorem with a real-world example.",
+    "idealAnswerNotes": "During a network partition a distributed system must choose consistency or availability. A bank ledger favours consistency; a social feed favours availability. Bonus: PACELC, latency vs consistency when there's no partition."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "Design a simple chat application backend. How are messages delivered and stored?",
+    "idealAnswerNotes": "WebSocket connections for real-time delivery, messages persisted per conversation (partitioned by conversation ID) with server-assigned ordering, delivery/read acknowledgements, push notifications for offline users, and fan-out across nodes via pub/sub."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "Design a news feed for a social network. Would you use fan-out on write or fan-out on read?",
+    "idealAnswerNotes": "Fan-out on write precomputes timelines (fast reads, expensive for accounts with millions of followers); fan-out on read merges at request time. Most systems use a hybrid with special handling for celebrities, cached timelines, ranking, and cursor pagination."
+  },
+  {
+    "topic": "SYSTEM_DESIGN",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "SYSTEM_DESIGN",
+    "content": "How would you design a payment flow so each payment is processed exactly once despite retries and failures?",
+    "idealAnswerNotes": "Idempotency keys stored with a unique constraint, a payment state machine, the outbox pattern for reliable events, at-least-once messaging with deduplicating consumers, sagas instead of distributed transactions, and periodic reconciliation with the provider."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the difference between method overloading and method overriding?",
+    "idealAnswerNotes": "Overloading: same name, different parameter lists, resolved at compile time. Overriding: a subclass redefines an inherited method with the same signature, resolved at runtime (dynamic dispatch); @Override catches mistakes."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the difference between a class and an object, and what are constructors for?",
+    "idealAnswerNotes": "A class is a blueprint; an object is an instance with its own state. Constructors initialize an object into a valid state (enforcing invariants); they can be overloaded, and static members belong to the class rather than an instance."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What are static members, and when should you avoid them?",
+    "idealAnswerNotes": "They belong to the class, not instances, e.g. utility methods and constants. Mutable static state acts like a global variable: it hurts testability, creates hidden coupling and causes thread-safety problems."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Explain the Strategy and Observer design patterns with real examples.",
+    "idealAnswerNotes": "Strategy swaps an algorithm behind an interface (e.g. a Comparator, or payment methods); Observer notifies subscribers of events (e.g. UI listeners, Spring application events). Both reduce coupling; know when they're overkill."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the difference between aggregation and composition?",
+    "idealAnswerNotes": "Both are has-a relationships. In composition the part's lifecycle is owned by the whole (a house and its rooms); in aggregation the part can exist independently (a team and its players). This affects who creates and destroys objects."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How would you design the classes for a parking lot system?",
+    "idealAnswerNotes": "Identify entities (ParkingLot, Level, Spot types, Vehicle types, Ticket, Payment), a strategy for assigning spots, and pricing rules. Strong answers keep it extensible (new vehicle or spot types), handle concurrent spot allocation, and avoid god classes."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How would you refactor a large switch statement on a 'type' field to follow the Open/Closed Principle?",
+    "idealAnswerNotes": "Replace the branches with polymorphism: an interface with one implementation per type, or a map from type to strategy, so new types are added without editing existing code. Mention the trade-off: don't over-engineer a switch that rarely changes."
+  },
+  {
+    "topic": "OOP",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Design an elevator control system. What classes and responsibilities would you define?",
+    "idealAnswerNotes": "An Elevator with a state machine (idle, moving, doors open), a Controller dispatching requests, request queues, and a pluggable scheduling strategy (e.g. SCAN). Discuss concurrency, multiple elevators, and how to test the logic without hardware."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is the difference between user mode and kernel mode, and what is a system call?",
+    "idealAnswerNotes": "User mode restricts direct hardware access; kernel mode is privileged. A system call (e.g. read, write, fork) traps into the kernel to perform a privileged operation on the program's behalf, which costs a mode switch."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is a race condition? Give a simple example and a fix.",
+    "idealAnswerNotes": "When the result depends on the timing of concurrent operations on shared data, e.g. two threads running count++ and losing an update. Fix with a lock, an atomic operation, or by avoiding shared mutable state."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "EASY",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Why does data locality matter for performance on modern CPUs?",
+    "idealAnswerNotes": "CPU caches (L1/L2/L3) are far faster than RAM and load whole cache lines, so code that accesses memory sequentially or reuses recent data runs much faster. Example: traversing a 2D array row by row vs column by column. Bonus: false sharing."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Compare common CPU scheduling algorithms: FCFS, SJF, Round Robin and priority scheduling.",
+    "idealAnswerNotes": "FCFS is simple but suffers the convoy effect; SJF minimizes average wait but needs job lengths and can starve long jobs; Round Robin is fair, with the time quantum trading responsiveness against overhead; priority scheduling needs aging to avoid starvation."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "MEDIUM",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What is thrashing, and how can an operating system detect and reduce it?",
+    "idealAnswerNotes": "The system spends most of its time paging because active working sets exceed physical memory, so CPU utilization collapses. Detect via page-fault rates; reduce by lowering the degree of multiprogramming, working-set based allocation, or adding memory."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "What happens during a context switch, and why is it expensive?",
+    "idealAnswerNotes": "The kernel saves the current registers and program counter, picks the next task, and restores its state, possibly switching address spaces. Costs: the mode transition plus lost cache and TLB warmth. Switching between threads of the same process is cheaper."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "Explain the producer-consumer problem and how to solve it with a bounded buffer.",
+    "idealAnswerNotes": "Producers must wait when the buffer is full and consumers when it is empty. Use a mutex with two condition variables (or counting semaphores for empty and full slots), waiting in while loops to handle spurious wakeups. In Java, a BlockingQueue does this."
+  },
+  {
+    "topic": "OPERATING_SYSTEMS",
+    "difficulty": "HARD",
+    "technology": null,
+    "questionType": "CS_FUNDAMENTALS",
+    "content": "How does copy-on-write make fork() efficient, and where else is copy-on-write used?",
+    "idealAnswerNotes": "After fork, parent and child share pages marked read-only; a write triggers a page fault and only that page is copied, so fork followed by exec is cheap. Also used in filesystem snapshots (ZFS, Btrfs), Redis background saves, and immutable data structures."
+  }
 ]

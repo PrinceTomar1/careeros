@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { SamplePicker } from "../components/SamplePicker";
+import { SAMPLE_RESUMES } from "../data/samples";
 import { jobApi, resumeApi } from "../api/endpoints";
 import { extractErrorMessage } from "../api/client";
 import type { JobSearchResultDto, ResumeResponse } from "../api/types";
@@ -131,6 +133,16 @@ export function ResumePage() {
           >
             Paste text
           </button>
+        </div>
+        <div className="mb-4">
+          <SamplePicker
+            label="No resume handy? Try a sample:"
+            samples={SAMPLE_RESUMES}
+            onPick={(sample) => {
+              setMode("paste");
+              setPasteText(sample.text);
+            }}
+          />
         </div>
 
         {mode === "upload" ? (
