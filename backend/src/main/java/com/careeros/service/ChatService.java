@@ -70,8 +70,12 @@ public class ChatService {
             if (profile.getSummary() != null) {
                 sb.append("Summary: ").append(profile.getSummary()).append("\n");
             }
-            List<String> skillNames = candidateSkillRepository.findByCandidateProfileId(profile.getId()).stream()
-                    .map(cs -> skillRepository.findById(cs.getSkillId()).map(s -> s.getName()).orElse(null))
+            List<com.careeros.entity.CandidateSkill> candidateSkills =
+                    candidateSkillRepository.findByCandidateProfileId(profile.getId());
+            java.util.Map<java.util.UUID, String> names = SkillNames.byId(skillRepository,
+                    candidateSkills.stream().map(com.careeros.entity.CandidateSkill::getSkillId).toList());
+            List<String> skillNames = candidateSkills.stream()
+                    .map(cs -> names.get(cs.getSkillId()))
                     .filter(java.util.Objects::nonNull)
                     .collect(Collectors.toList());
             if (!skillNames.isEmpty()) {

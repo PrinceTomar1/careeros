@@ -152,8 +152,10 @@ public class InterviewService {
     private List<String> buildTopicRotation(UUID jobId) {
         LinkedHashSet<String> topics = new LinkedHashSet<>();
         List<JobSkill> jobSkills = jobSkillRepository.findByJobId(jobId);
+        Map<UUID, String> skillNames = SkillNames.byId(skillRepository,
+                jobSkills.stream().map(JobSkill::getSkillId).toList());
         for (JobSkill js : jobSkills) {
-            String skillName = skillRepository.findById(js.getSkillId()).map(Skill::getName).orElse("");
+            String skillName = skillNames.getOrDefault(js.getSkillId(), "");
             String normalized = skillName.toLowerCase(Locale.ROOT);
             for (var entry : SKILL_TOPIC_KEYWORDS.entrySet()) {
                 if (normalized.contains(entry.getKey())) {

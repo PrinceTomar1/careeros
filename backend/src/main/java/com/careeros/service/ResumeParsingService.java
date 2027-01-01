@@ -25,6 +25,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ResumeParsingService {
@@ -239,22 +241,42 @@ public class ResumeParsingService {
     public ResumeResponse getResume(UUID userId, UUID resumeId) {
         Resume resume = resumeRepository.findByIdAndUserId(resumeId, userId)
                 .orElseThrow(() -> new NotFoundException("Resume not found"));
-        CandidateProfile profile = candidateProfileRepository.findByResumeId(resumeId).orElse(null);
-        List<CandidateSkillDto> skills = List.of();
-        if (profile != null) {
-            skills = candidateSkillRepository.findByCandidateProfileId(profile.getId()).stream()
-                    .map(cs -> new CandidateSkillDto(
-                            resolveSkillName(cs.getSkillId()), null, cs.getProficiency(), cs.getEvidence()))
-                    .toList();
-        }
-        return toResponse(resume, profile, skills);
+        return toResponses(List.of(resume)).get(0);
     }
 
     @Transactional(readOnly = true)
     public List<ResumeResponse> listResumes(UUID userId) {
-        return resumeRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(r -> getResume(userId, r.getId()))
-                .toList();
+        return toResponses(resumeRepository.findByUserIdOrderByCreatedAtDesc(userId));
+    }
+
+    /**
+     * Builds the responses for several resumes with a fixed number of queries (profiles, their
+     * skills, the skills' names), however many resumes and skills there are, rather than a few
+     * queries per resume and one per skill.
+     */
+    private List<ResumeResponse> toResponses(List<Resume> resumes) {
+        if (resumes.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, CandidateProfile> profileByResume = candidateProfileRepository
+                .findByResumeIdIn(resumes.stream().map(Resume::getId).toList()).stream()
+                .collect(Collectors.toMap(CandidateProfile::getResumeId, p -> p, (first, second) -> first));
+        Map<UUID, List<CandidateSkill>> skillsByProfile = profileByResume.isEmpty() ? Map.of()
+                : candidateSkillRepository.findByCandidateProfileIdIn(
+                                profileByResume.values().stream().map(CandidateProfile::getId).toList()).stream()
+                        .collect(Collectors.groupingBy(CandidateSkill::getCandidateProfileId));
+        Map<UUID, String> skillNames = SkillNames.byId(skillRepository, skillsByProfile.values().stream()
+                .flatMap(List::stream).map(CandidateSkill::getSkillId).toList());
+
+        return resumes.stream().map(resume -> {
+            CandidateProfile profile = profileByResume.get(resume.getId());
+            List<CandidateSkillDto> skills = profile == null ? List.of()
+                    : skillsByProfile.getOrDefault(profile.getId(), List.of()).stream()
+                            .map(cs -> new CandidateSkillDto(skillNames.getOrDefault(cs.getSkillId(), "Unknown"),
+                                    null, cs.getProficiency(), cs.getEvidence()))
+                            .toList();
+            return toResponse(resume, profile, skills);
+        }).toList();
     }
 
     @Transactional(readOnly = true)
@@ -262,10 +284,6 @@ public class ResumeParsingService {
         return resumeRepository.findFirstByUserIdOrderByCreatedAtDesc(userId)
                 .map(Resume::getId)
                 .orElseThrow(() -> new NotFoundException("No resume found. Upload or paste a resume first."));
-    }
-
-    private String resolveSkillName(UUID skillId) {
-        return skillRepository.findById(skillId).map(Skill::getName).orElse("Unknown");
     }
 
     private ResumeResponse toResponse(Resume resume, CandidateProfile profile, List<CandidateSkillDto> skills) {

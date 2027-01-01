@@ -27,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class JobAnalysisService {
@@ -190,31 +192,46 @@ public class JobAnalysisService {
     public JobResponse getJob(UUID userId, UUID jobId) {
         Job job = jobRepository.findByIdAndUserId(jobId, userId)
                 .orElseThrow(() -> new NotFoundException("Job not found"));
-        List<JobRequirement> requirements = jobRequirementRepository.findByJobId(jobId);
-        List<JobSkill> jobSkills = jobSkillRepository.findByJobId(jobId);
-
-        List<JobSkillDto> skillDtos = jobSkills.stream()
-                .map(js -> new JobSkillDto(
-                        skillRepository.findById(js.getSkillId()).map(Skill::getName).orElse("Unknown"),
-                        js.getImportance()))
-                .toList();
-        List<String> responsibilities = requirements.stream()
-                .filter(r -> "RESPONSIBILITY".equals(r.getRequirementType()))
-                .map(JobRequirement::getDescription).toList();
-        List<String> keywords = requirements.stream()
-                .filter(r -> "KEYWORD".equals(r.getRequirementType()))
-                .map(JobRequirement::getDescription).toList();
-
-        return new JobResponse(
-                job.getId(), job.getTitle(), job.getCompany(), job.getRawDescription(),
-                job.getMinExperienceYears(), job.getMaxExperienceYears(), job.getEducationRequirement(),
-                skillDtos, responsibilities, keywords, job.getCreatedAt());
+        return toResponses(List.of(job)).get(0);
     }
 
     @Transactional(readOnly = true)
     public List<JobResponse> listJobs(UUID userId) {
-        return jobRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(j -> getJob(userId, j.getId()))
-                .toList();
+        return toResponses(jobRepository.findByUserIdOrderByCreatedAtDesc(userId));
+    }
+
+    /**
+     * Builds the responses for several jobs with a fixed number of queries (requirements, skills,
+     * the skills' names), however many jobs and skills there are, rather than a few queries per
+     * job and one per skill.
+     */
+    private List<JobResponse> toResponses(List<Job> jobs) {
+        if (jobs.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> jobIds = jobs.stream().map(Job::getId).toList();
+        Map<UUID, List<JobRequirement>> requirementsByJob = jobRequirementRepository.findByJobIdIn(jobIds).stream()
+                .collect(Collectors.groupingBy(JobRequirement::getJobId));
+        Map<UUID, List<JobSkill>> skillsByJob = jobSkillRepository.findByJobIdIn(jobIds).stream()
+                .collect(Collectors.groupingBy(JobSkill::getJobId));
+        Map<UUID, String> skillNames = SkillNames.byId(skillRepository, skillsByJob.values().stream()
+                .flatMap(List::stream).map(JobSkill::getSkillId).toList());
+
+        return jobs.stream().map(job -> {
+            List<JobRequirement> requirements = requirementsByJob.getOrDefault(job.getId(), List.of());
+            List<JobSkillDto> skillDtos = skillsByJob.getOrDefault(job.getId(), List.of()).stream()
+                    .map(js -> new JobSkillDto(skillNames.getOrDefault(js.getSkillId(), "Unknown"), js.getImportance()))
+                    .toList();
+            List<String> responsibilities = requirements.stream()
+                    .filter(r -> "RESPONSIBILITY".equals(r.getRequirementType()))
+                    .map(JobRequirement::getDescription).toList();
+            List<String> keywords = requirements.stream()
+                    .filter(r -> "KEYWORD".equals(r.getRequirementType()))
+                    .map(JobRequirement::getDescription).toList();
+            return new JobResponse(
+                    job.getId(), job.getTitle(), job.getCompany(), job.getRawDescription(),
+                    job.getMinExperienceYears(), job.getMaxExperienceYears(), job.getEducationRequirement(),
+                    skillDtos, responsibilities, keywords, job.getCreatedAt());
+        }).toList();
     }
 }

@@ -5,7 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.Collection;
 
 public interface JobSkillRepository extends JpaRepository<JobSkill, UUID> {
     List<JobSkill> findByJobId(UUID jobId);
+    List<JobSkill> findByJobIdIn(Collection<UUID> jobIds);
 }

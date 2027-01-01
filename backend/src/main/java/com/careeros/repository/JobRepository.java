@@ -10,4 +10,5 @@ import java.util.UUID;
 public interface JobRepository extends JpaRepository<Job, UUID> {
     List<Job> findByUserIdOrderByCreatedAtDesc(UUID userId);
     Optional<Job> findByIdAndUserId(UUID id, UUID userId);
+    long countByUserId(UUID userId);
 }

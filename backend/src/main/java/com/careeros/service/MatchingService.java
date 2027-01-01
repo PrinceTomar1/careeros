@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.Map;
 
 @Service
 public class MatchingService {
@@ -70,10 +71,13 @@ public class MatchingService {
         Set<UUID> candidateSkillIds = candidateSkillRepository.findByCandidateProfileId(profile.getId()).stream()
                 .map(CandidateSkill::getSkillId).collect(Collectors.toSet());
 
-        List<JobSkill> requiredJobSkills = jobSkillRepository.findByJobId(jobId).stream()
+        List<JobSkill> jobSkills = jobSkillRepository.findByJobId(jobId);
+        List<JobSkill> requiredJobSkills = jobSkills.stream()
                 .filter(js -> "REQUIRED".equals(js.getImportance())).toList();
-        List<JobSkill> preferredJobSkills = jobSkillRepository.findByJobId(jobId).stream()
+        List<JobSkill> preferredJobSkills = jobSkills.stream()
                 .filter(js -> "PREFERRED".equals(js.getImportance())).toList();
+        Map<UUID, String> skillNames = SkillNames.byId(skillRepository,
+                jobSkills.stream().map(JobSkill::getSkillId).toList());
 
         List<String> matchingSkills = new ArrayList<>();
         List<String> missingRequired = new ArrayList<>();
@@ -81,7 +85,7 @@ public class MatchingService {
 
         int requiredMatched = 0;
         for (JobSkill js : requiredJobSkills) {
-            String name = skillName(js.getSkillId());
+            String name = skillNames.getOrDefault(js.getSkillId(), "Unknown");
             if (candidateSkillIds.contains(js.getSkillId())) {
                 requiredMatched++;
                 matchingSkills.add(name);
@@ -91,7 +95,7 @@ public class MatchingService {
         }
         int preferredMatched = 0;
         for (JobSkill js : preferredJobSkills) {
-            String name = skillName(js.getSkillId());
+            String name = skillNames.getOrDefault(js.getSkillId(), "Unknown");
             if (candidateSkillIds.contains(js.getSkillId())) {
                 preferredMatched++;
                 matchingSkills.add(name);
@@ -198,10 +202,6 @@ public class MatchingService {
         }
     }
 
-    private String skillName(UUID skillId) {
-        return skillRepository.findById(skillId).map(Skill::getName).orElse("Unknown");
-    }
-
     private static BigDecimal percentage(int matched, int total) {
         return BigDecimal.valueOf(matched).divide(BigDecimal.valueOf(total), 4, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(100)).setScale(2, RoundingMode.HALF_UP);
@@ -217,8 +217,13 @@ public class MatchingService {
 
     @Transactional(readOnly = true)
     public List<MatchAnalysisResponse> listForUser(UUID userId) {
-        return matchAnalysisRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(a -> toResponse(a, jobRepository.findById(a.getJobId()).orElse(null)))
+        List<MatchAnalysis> analyses = matchAnalysisRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        // One query for every match's job, not one per match.
+        Map<UUID, Job> jobs = jobRepository.findAllById(analyses.stream().map(MatchAnalysis::getJobId)
+                        .collect(Collectors.toSet())).stream()
+                .collect(Collectors.toMap(Job::getId, j -> j));
+        return analyses.stream()
+                .map(a -> toResponse(a, jobs.get(a.getJobId())))
                 .toList();
     }
 
