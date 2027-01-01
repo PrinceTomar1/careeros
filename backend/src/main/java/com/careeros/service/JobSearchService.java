@@ -3,7 +3,6 @@ package com.careeros.service;
 import com.careeros.dto.job.JobSearchResultDto;
 import com.careeros.entity.CandidateProfile;
 import com.careeros.entity.CandidateSkill;
-import com.careeros.entity.Skill;
 import com.careeros.exception.ApiExceptions.NotFoundException;
 import com.careeros.repository.CandidateProfileRepository;
 import com.careeros.repository.CandidateSkillRepository;
@@ -59,9 +58,11 @@ public class JobSearchService {
         }
 
         List<CandidateSkill> skills = candidateSkillRepository.findByCandidateProfileId(profile.getId());
-        String topSkills = skills.stream()
-                .limit(3)
-                .map(cs -> skillRepository.findById(cs.getSkillId()).map(Skill::getName).orElse(null))
+        List<CandidateSkill> firstThree = skills.stream().limit(3).toList();
+        java.util.Map<java.util.UUID, String> names = SkillNames.byId(skillRepository,
+                firstThree.stream().map(CandidateSkill::getSkillId).toList());
+        String topSkills = firstThree.stream()
+                .map(cs -> names.get(cs.getSkillId()))
                 .filter(java.util.Objects::nonNull)
                 .reduce((a, b) -> a + " " + b)
                 .orElse(null);

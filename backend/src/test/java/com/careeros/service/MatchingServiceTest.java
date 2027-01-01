@@ -94,10 +94,16 @@ class MatchingServiceTest {
         when(candidateProfileRepository.findByResumeId(resumeId)).thenReturn(Optional.of(profile));
         when(candidateSkillRepository.findByCandidateProfileId(profileId)).thenReturn(candidateSkills);
         when(jobSkillRepository.findByJobId(jobId)).thenReturn(jobSkills);
-        when(skillRepository.findById(any())).thenAnswer(inv -> {
-            UUID id = inv.getArgument(0);
-            String name = id.equals(java) ? "Java" : id.equals(kafka) ? "Kafka" : id.equals(react) ? "React" : null;
-            return Optional.ofNullable(name).map(n -> Skill.builder().id(id).name(n).build());
+        when(skillRepository.findAllById(any())).thenAnswer(inv -> {
+            Iterable<UUID> ids = inv.getArgument(0);
+            List<Skill> found = new java.util.ArrayList<>();
+            for (UUID id : ids) {
+                String name = id.equals(java) ? "Java" : id.equals(kafka) ? "Kafka" : id.equals(react) ? "React" : null;
+                if (name != null) {
+                    found.add(Skill.builder().id(id).name(name).build());
+                }
+            }
+            return found;
         });
         when(matchAnalysisRepository.save(any(MatchAnalysis.class))).thenAnswer(inv -> {
             MatchAnalysis a = inv.getArgument(0);

@@ -114,7 +114,7 @@ class InterviewServiceTest {
                 .thenReturn(Optional.of(Resume.builder().id(UUID.randomUUID()).userId(userId).build()));
         when(jobSkillRepository.findByJobId(jobId)).thenReturn(List.of(
                 JobSkill.builder().jobId(jobId).skillId(javaSkill).importance("REQUIRED").build()));
-        when(skillRepository.findById(javaSkill)).thenReturn(Optional.of(Skill.builder().id(javaSkill).name("Java").build()));
+        when(skillRepository.findAllById(any())).thenReturn(List.of(Skill.builder().id(javaSkill).name("Java").build()));
 
         // Sessions
         when(sessionRepository.save(any(InterviewSession.class))).thenAnswer(inv -> {
