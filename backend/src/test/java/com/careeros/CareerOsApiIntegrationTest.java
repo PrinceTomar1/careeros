@@ -250,4 +250,40 @@ class CareerOsApiIntegrationTest {
 
         call(get("/api/dashboard"), token, null).andExpect(status().isOk());
     }
+
+    @Test
+    void aSkillIsStoredOncePerJobAndResumeHoweverItIsSpelled() throws Exception {
+        String repeatedSkills = """
+                {"title": "Java Engineer", "company": "Acme", "responsibilities": [], "keywords": [],
+                 "requiredSkills": [{"name": "Java 17+", "category": "LANGUAGE"}, {"name": "Java", "category": "LANGUAGE"},
+                                    {"name": "Kafka", "category": "TOOL"}],
+                 "preferredSkills": [{"name": "Kafka", "category": "TOOL"}, {"name": "PostgreSQL", "category": "DATABASE"}]}
+                """;
+        // doReturn, not when(...): when() would call the mock, whose fakeModel() answer rejects it.
+        org.mockito.Mockito.doReturn(repeatedSkills).when(openAiClient)
+                .chatJson(org.mockito.ArgumentMatchers.contains("technical recruiter"), anyString(), anyDouble());
+        String token = register(uniqueEmail());
+        JsonNode resume = json(call(post("/api/resumes/paste"), token,
+                java.util.Map.of("text", "Jane Doe. Backend engineer. Java, Spring Boot, PostgreSQL. 3 years."))
+                .andExpect(status().isCreated()));
+        JsonNode job = json(call(post("/api/jobs/analyze"), token, java.util.Map.of(
+                "title", "Java Engineer", "company", "Acme",
+                "description", "Java 17+ and Kafka required; Kafka and PostgreSQL a plus. " + UUID.randomUUID()))
+                .andExpect(status().isCreated()));
+        assertThat(job.get("skills")).hasSize(3);
+
+        JsonNode match = json(call(post("/api/matches/analyze"), token,
+                java.util.Map.of("resumeId", resume.get("id").asText(), "jobId", job.get("id").asText()))
+                .andExpect(status().isCreated()));
+        assertThat(match.get("requiredSkillScore").decimalValue()).isEqualByComparingTo("50"); // Java yes, Kafka no
+
+        // Saving a profile with the skills it already has, one of them twice, used to fail with a 500.
+        List<JsonNode> skills = new ArrayList<>();
+        resume.get("skills").forEach(skills::add);
+        skills.add(resume.get("skills").get(0));
+        JsonNode updated = json(call(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/resumes/" + resume.get("id").asText()), token, java.util.Map.of("skills", skills))
+                .andExpect(status().isOk()));
+        assertThat(updated.get("skills")).hasSize(3);
+    }
 }
