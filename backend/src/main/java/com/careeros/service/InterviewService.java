@@ -419,9 +419,32 @@ public class InterviewService {
 
     @Transactional(readOnly = true)
     public List<InterviewSessionResponse> listSessions(UUID userId) {
-        return sessionRepository.findByUserIdOrderByStartedAtDesc(userId).stream()
-                .map(s -> getSession(userId, s.getId()))
-                .toList();
+        List<InterviewSession> sessions = sessionRepository.findByUserIdOrderByStartedAtDesc(userId);
+        if (sessions.isEmpty()) {
+            return List.of();
+        }
+        // One query each for the jobs, questions and answers of every session, not a few per session.
+        Map<UUID, Job> jobs = jobRepository.findAllById(sessions.stream().map(InterviewSession::getJobId)
+                .collect(Collectors.toSet())).stream().collect(Collectors.toMap(Job::getId, j -> j));
+        Map<UUID, List<InterviewQuestion>> questionsBySession = questionRepository
+                .findBySessionIdIn(sessions.stream().map(InterviewSession::getId).toList()).stream()
+                .collect(Collectors.groupingBy(InterviewQuestion::getSessionId));
+        Map<UUID, InterviewQuestion> latestQuestions = new HashMap<>();
+        sessions.stream().filter(s -> "IN_PROGRESS".equals(s.getStatus())).forEach(s ->
+                questionsBySession.getOrDefault(s.getId(), List.of()).stream()
+                        .max(Comparator.comparing(InterviewQuestion::getSequenceNumber))
+                        .ifPresent(latest -> latestQuestions.put(s.getId(), latest)));
+        Set<UUID> answered = latestQuestions.isEmpty() ? Set.of()
+                : answerRepository.findByQuestionIdIn(latestQuestions.values().stream().map(InterviewQuestion::getId).toList())
+                        .stream().map(InterviewAnswer::getQuestionId).collect(Collectors.toSet());
+
+        return sessions.stream().map(s -> {
+            InterviewQuestion latest = latestQuestions.get(s.getId());
+            InterviewQuestionResponse current = latest == null || answered.contains(latest.getId())
+                    ? null : toQuestionResponse(latest);
+            return toSessionResponse(s, jobs.get(s.getJobId()), current,
+                    questionsBySession.getOrDefault(s.getId(), List.of()).size());
+        }).toList();
     }
 
     @Transactional(readOnly = true)
@@ -457,7 +480,12 @@ public class InterviewService {
     }
 
     private InterviewSessionResponse toSessionResponse(InterviewSession session, Job job, InterviewQuestionResponse currentQuestion) {
-        long asked = questionRepository.countBySessionId(session.getId());
+        return toSessionResponse(session, job, currentQuestion, questionRepository.countBySessionId(session.getId()));
+    }
+
+    /** {@code asked} counts the questions asked so far, including the current one. */
+    private InterviewSessionResponse toSessionResponse(
+            InterviewSession session, Job job, InterviewQuestionResponse currentQuestion, long asked) {
         return new InterviewSessionResponse(
                 session.getId(), session.getJobId(), job != null ? job.getTitle() : null, session.getStatus(),
                 session.getCurrentDifficulty(), session.getCurrentTopic(), session.getMaxQuestions(),

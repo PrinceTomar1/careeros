@@ -398,4 +398,36 @@ class InterviewServiceTest {
 
         assertThatThrownBy(() -> service.getSession(stranger, sessionId)).isInstanceOf(NotFoundException.class);
     }
+
+    /** The list is built in four queries however many interviews there are, and says the same as getSession. */
+    @Test
+    void listingInterviewsCostsAFixedNumberOfQueries() {
+        InterviewSession waiting = InterviewSession.builder().id(UUID.randomUUID()).userId(userId).jobId(jobId).status("IN_PROGRESS").maxQuestions(8).build();
+        InterviewSession betweenQuestions = InterviewSession.builder().id(UUID.randomUUID()).userId(userId).jobId(jobId).status("IN_PROGRESS").maxQuestions(8).build();
+        InterviewSession finished = InterviewSession.builder().id(UUID.randomUUID()).userId(userId).jobId(jobId).status("COMPLETED").maxQuestions(1).build();
+        InterviewQuestion first = listed(waiting, 1);
+        InterviewQuestion second = listed(waiting, 2);
+        InterviewQuestion justAnswered = listed(betweenQuestions, 1);
+        InterviewQuestion only = listed(finished, 1);
+        when(sessionRepository.findByUserIdOrderByStartedAtDesc(userId)).thenReturn(List.of(waiting, betweenQuestions, finished));
+        when(jobRepository.findAllById(any())).thenReturn(List.of(Job.builder().id(jobId).userId(userId).title("Backend Engineer").build()));
+        when(questionRepository.findBySessionIdIn(any())).thenReturn(List.of(second, first, justAnswered, only));
+        when(answerRepository.findByQuestionIdIn(any())).thenReturn(List.of(InterviewAnswer.builder().questionId(justAnswered.getId()).build()));
+
+        List<InterviewSessionResponse> sessions = service.listSessions(userId);
+
+        assertThat(sessions).extracting(InterviewSessionResponse::id).containsExactly(waiting.getId(), betweenQuestions.getId(), finished.getId());
+        assertThat(sessions).extracting(InterviewSessionResponse::questionsAsked).containsExactly(2, 1, 1);
+        assertThat(sessions).extracting(InterviewSessionResponse::jobTitle).containsOnly("Backend Engineer");
+        assertThat(sessions.get(0).currentQuestion().id()).isEqualTo(second.getId());
+        assertThat(sessions.get(1).currentQuestion()).isNull();
+        assertThat(sessions.get(2).currentQuestion()).isNull();
+        verify(questionRepository, times(1)).findBySessionIdIn(any());
+        verify(answerRepository, times(1)).findByQuestionIdIn(any());
+        verify(questionRepository, times(0)).countBySessionId(any());
+    }
+
+    private static InterviewQuestion listed(InterviewSession session, int number) {
+        return InterviewQuestion.builder().id(UUID.randomUUID()).sessionId(session.getId()).sequenceNumber(number).questionText("Q" + number).build();
+    }
 }

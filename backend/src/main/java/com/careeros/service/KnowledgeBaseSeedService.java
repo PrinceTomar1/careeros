@@ -16,6 +16,8 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -76,13 +78,18 @@ public class KnowledgeBaseSeedService implements ApplicationRunner {
         SeedQuestion[] questions = objectMapper.readValue(
                 new ClassPathResource("seed/interview_questions.json").getInputStream(), SeedQuestion[].class);
 
+        // One query for every stored hash, not one per question. The app only reports itself ready
+        // once this runner has finished, so each query here (a ~200 ms round trip on the live
+        // deployment) is time a visitor waits: 132 of them added 34 s to every cold start.
+        Set<String> knownHashes = new HashSet<>(chunkRepository.findAllContentHashes());
+
         Map<String, UUID> documentIdByTopic = new HashMap<>();
         int created = 0;
         int skipped = 0;
 
         for (SeedQuestion q : questions) {
             String contentHash = EmbeddingService.sha256(q.content());
-            if (chunkRepository.findByContentHash(contentHash).isPresent()) {
+            if (!knownHashes.add(contentHash)) {
                 skipped++;
                 continue;
             }
@@ -110,6 +117,15 @@ public class KnowledgeBaseSeedService implements ApplicationRunner {
             created++;
         }
 
-        log.info("Knowledge base seeding complete: {} chunks created, {} already present", created, skipped);
+        // A question is saved before it is embedded, so a shutdown in between (a deploy, a free host
+        // going to sleep) leaves one that is skipped above from then on but that retrieval ranks last.
+        int repaired = 0;
+        for (VectorStore.UnembeddedChunk chunk : vectorStore.findKnowledgeChunksWithoutEmbedding()) {
+            vectorStore.insertKnowledgeChunkEmbedding(chunk.id(), embeddingService.embed(chunk.content()));
+            repaired++;
+        }
+
+        log.info("Knowledge base seeding complete: {} chunks created, {} already present, {} embeddings repaired",
+                created, skipped, repaired);
     }
 }
