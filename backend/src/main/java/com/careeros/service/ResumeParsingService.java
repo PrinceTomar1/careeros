@@ -24,6 +24,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -157,9 +159,11 @@ public class ResumeParsingService {
         profile = candidateProfileRepository.saveAndFlush(profile);
 
         if (extraction.skills() != null) {
+            Set<UUID> seen = new HashSet<>();
             for (ResumeExtraction.ExtractedSkill s : extraction.skills()) {
                 if (s.name() == null || s.name().isBlank()) continue;
                 Skill skill = skillTaxonomyService.resolve(s.name(), s.category());
+                if (!seen.add(skill.getId())) continue; // the same skill under another spelling
                 candidateSkillRepository.save(CandidateSkill.builder()
                         .candidateProfileId(profile.getId())
                         .skillId(skill.getId())
@@ -214,9 +218,11 @@ public class ResumeParsingService {
 
         if (request.skills() != null) {
             candidateSkillRepository.deleteByCandidateProfileId(profile.getId());
+            Set<UUID> seen = new HashSet<>();
             for (CandidateSkillDto s : request.skills()) {
                 if (s.name() == null || s.name().isBlank()) continue;
                 Skill skill = skillTaxonomyService.resolve(s.name(), s.category());
+                if (!seen.add(skill.getId())) continue;
                 candidateSkillRepository.save(CandidateSkill.builder()
                         .candidateProfileId(profile.getId())
                         .skillId(skill.getId())

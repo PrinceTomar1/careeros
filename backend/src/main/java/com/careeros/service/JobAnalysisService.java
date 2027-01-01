@@ -26,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -102,8 +104,9 @@ public class JobAnalysisService {
                         .jobId(job.getId()).requirementType("KEYWORD").description(k).build());
             }
         }
-        saveJobSkills(job.getId(), extraction.requiredSkills(), "REQUIRED");
-        saveJobSkills(job.getId(), extraction.preferredSkills(), "PREFERRED");
+        Set<UUID> seen = new HashSet<>();
+        saveJobSkills(job.getId(), extraction.requiredSkills(), "REQUIRED", seen);
+        saveJobSkills(job.getId(), extraction.preferredSkills(), "PREFERRED", seen);
 
         String embeddingText = buildEmbeddingText(job, extraction);
         float[] embedding = embeddingService.embed(embeddingText);
@@ -112,11 +115,14 @@ public class JobAnalysisService {
         return getJob(userId, job.getId());
     }
 
-    private void saveJobSkills(UUID jobId, List<JobExtraction.ExtractedJobSkill> skills, String importance) {
+    /** {@code seen} holds the job's skills saved so far: a job stores each skill once, so one the
+     * model lists twice, or as both required and preferred, keeps its first (required) entry. */
+    private void saveJobSkills(UUID jobId, List<JobExtraction.ExtractedJobSkill> skills, String importance, Set<UUID> seen) {
         if (skills == null) return;
         for (JobExtraction.ExtractedJobSkill s : skills) {
             if (s.name() == null || s.name().isBlank()) continue;
             Skill skill = skillTaxonomyService.resolve(s.name(), s.category());
+            if (!seen.add(skill.getId())) continue;
             jobSkillRepository.save(JobSkill.builder()
                     .jobId(jobId).skillId(skill.getId()).importance(importance).build());
         }
