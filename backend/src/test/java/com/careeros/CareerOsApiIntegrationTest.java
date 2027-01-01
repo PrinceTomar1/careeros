@@ -259,8 +259,9 @@ class CareerOsApiIntegrationTest {
                                     {"name": "Kafka", "category": "TOOL"}],
                  "preferredSkills": [{"name": "Kafka", "category": "TOOL"}, {"name": "PostgreSQL", "category": "DATABASE"}]}
                 """;
-        when(openAiClient.chatJson(org.mockito.ArgumentMatchers.contains("technical recruiter"), anyString(), anyDouble()))
-                .thenReturn(repeatedSkills);
+        // doReturn, not when(...): when() would call the mock, whose fakeModel() answer rejects it.
+        org.mockito.Mockito.doReturn(repeatedSkills).when(openAiClient)
+                .chatJson(org.mockito.ArgumentMatchers.contains("technical recruiter"), anyString(), anyDouble());
         String token = register(uniqueEmail());
         JsonNode resume = json(call(post("/api/resumes/paste"), token,
                 java.util.Map.of("text", "Jane Doe. Backend engineer. Java, Spring Boot, PostgreSQL. 3 years."))
