@@ -60,6 +60,15 @@ public class VectorStore {
                 toVectorLiteral(embedding), chunkId), "knowledge chunk", chunkId);
     }
 
+    /** A stored question whose embedding was never saved. */
+    public record UnembeddedChunk(UUID id, String content) {}
+
+    public List<UnembeddedChunk> findKnowledgeChunksWithoutEmbedding() {
+        return jdbcTemplate.query(
+                "SELECT id, content FROM knowledge_chunks WHERE embedding IS NULL",
+                (rs, rowNum) -> new UnembeddedChunk(UUID.fromString(rs.getString("id")), rs.getString("content")));
+    }
+
     /**
      * Cosine similarity (1 - cosine distance) between a candidate profile's resume
      * embedding and a job's embedding. Returns null if either embedding is missing.
