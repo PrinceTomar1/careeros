@@ -61,7 +61,9 @@ export function InterviewSessionPage() {
   if (error && !session) return <ErrorBanner message={error} />;
   if (!session || !question) return <ErrorBanner message="This interview could not be loaded." />;
 
-  const progress = Math.min(100, (session.questionsAsked / session.maxQuestions) * 100);
+  // questionsAsked includes the question on screen; it counts as done once its feedback is shown.
+  const answered = session.questionsAsked - (feedback ? 0 : 1);
+  const progress = Math.min(100, (answered / session.maxQuestions) * 100);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -69,7 +71,7 @@ export function InterviewSessionPage() {
         <div className="flex items-center justify-between mb-2">
           <h1 className="text-lg font-bold text-slate-900">{session.jobTitle || "Practice interview"}</h1>
           <span className="text-sm text-slate-500">
-            Question {session.questionsAsked + 1} of {session.maxQuestions}
+            Question {session.questionsAsked} of {session.maxQuestions}
           </span>
         </div>
         <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
@@ -114,7 +116,7 @@ export function InterviewSessionPage() {
       ) : (
         <Card>
           <h3 className="text-sm font-semibold text-slate-800 mb-3">Feedback</h3>
-          <div className="grid grid-cols-4 gap-3 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             <MiniScore label="Correctness" value={feedback.correctnessScore} />
             <MiniScore label="Depth" value={feedback.technicalDepthScore} />
             <MiniScore label="Clarity" value={feedback.clarityScore} />
