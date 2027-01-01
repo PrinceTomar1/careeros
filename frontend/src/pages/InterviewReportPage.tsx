@@ -37,7 +37,7 @@ export function InterviewReportPage() {
       <Card>
         <div className="flex flex-wrap items-center gap-8">
           <ScoreRing score={report.overallScore} size={120} label="Overall" />
-          <div className="grid grid-cols-3 gap-6 flex-1">
+          <div className="grid basis-64 grow grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6">
             <ScoreStat label="Technical" value={report.technicalScore} />
             <ScoreStat label="Communication" value={report.communicationScore} />
             <ScoreStat label="Problem solving" value={report.problemSolvingScore} />
