@@ -195,7 +195,7 @@ export function JobAnalysisPage() {
             {selectedJob && (
               <>
                 <Card>
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
                       <h2 className="text-lg font-bold text-slate-900">{selectedJob.title || "Untitled role"}</h2>
                       <p className="text-sm text-slate-500">{selectedJob.company}</p>
@@ -216,9 +216,9 @@ export function JobAnalysisPage() {
 
                 {match && (
                   <Card>
-                    <div className="flex items-center gap-6 mb-6">
+                    <div className="flex flex-wrap items-center gap-6 mb-6">
                       <ScoreRing score={match.overallScore} size={100} label="Overall match" />
-                      <div className="grid grid-cols-2 gap-4 flex-1">
+                      <div className="grid basis-48 grow grid-cols-2 gap-4">
                         <MiniScore label="Skills (required)" value={match.requiredSkillScore} />
                         <MiniScore label="Skills (preferred)" value={match.preferredSkillScore} />
                         <MiniScore label="Semantic fit" value={match.semanticSimilarityScore} />

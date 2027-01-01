@@ -55,11 +55,11 @@ export function InterviewListPage() {
       ) : (
         <Card>
           <h2 className="text-sm font-semibold text-slate-800 mb-3">Start a new interview</h2>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <select
               value={selectedJobId}
               onChange={(e) => setSelectedJobId(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="min-w-0 flex-1 basis-56 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               {jobs.map((job) => (
                 <option key={job.id} value={job.id}>
@@ -84,7 +84,7 @@ export function InterviewListPage() {
               <li key={s.id}>
                 <button
                   onClick={() => navigate(s.status === "COMPLETED" ? `/interviews/${s.id}/report` : `/interviews/${s.id}`)}
-                  className="w-full flex items-center justify-between px-6 py-4 hover:bg-slate-50 transition-colors text-left"
+                  className="w-full flex items-center justify-between gap-3 px-6 py-4 hover:bg-slate-50 transition-colors text-left"
                 >
                   <div>
                     <div className="text-sm font-medium text-slate-800">{s.jobTitle || "Practice interview"}</div>

@@ -118,7 +118,7 @@ export function DashboardPage() {
           ) : (
             <ul className="space-y-3">
               {data.recentMatches.map((m) => (
-                <li key={m.matchId} className="flex items-center justify-between">
+                <li key={m.matchId} className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-medium text-slate-800">{m.jobTitle ?? "Untitled role"}</div>
                     <div className="text-xs text-slate-400">{m.jobCompany}</div>
@@ -138,7 +138,7 @@ export function DashboardPage() {
           ) : (
             <ul className="space-y-3">
               {data.recentInterviews.map((s) => (
-                <li key={s.sessionId} className="flex items-center justify-between">
+                <li key={s.sessionId} className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-medium text-slate-800">{s.jobTitle ?? "Practice interview"}</div>
                     <div className="text-xs text-slate-400">{new Date(s.startedAt).toLocaleDateString()}</div>
